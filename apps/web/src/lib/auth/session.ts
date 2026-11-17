@@ -1,55 +1,47 @@
 import { cookies } from "next/headers";
 
+import {
+  DEFAULT_SESSION_SECRET,
+  signSessionValue,
+  verifySessionValue,
+  type SessionState,
+} from "@/lib/auth/cookie-crypto";
 import { appEnv } from "@/lib/env";
 
-export interface SessionState {
-  accessToken: string | null;
-  refreshToken: string | null;
-}
+export {
+  DEFAULT_SESSION_SECRET,
+  signSessionValue,
+  verifySessionValue,
+  type SessionState,
+};
 
-const ACCESS_KEY = "accessToken";
-const REFRESH_KEY = "refreshToken";
+const EMPTY_SESSION: SessionState = {
+  accessToken: null,
+  refreshToken: null,
+};
 
 export async function readSession(): Promise<SessionState> {
   const cookieStore = await cookies();
   const raw = cookieStore.get(appEnv.SESSION_COOKIE_NAME)?.value;
 
   if (!raw) {
-    return {
-      accessToken: null,
-      refreshToken: null,
-    };
+    return EMPTY_SESSION;
   }
 
-  try {
-    const parsed = JSON.parse(raw) as Record<string, unknown>;
-    return {
-      accessToken: typeof parsed[ACCESS_KEY] === "string" ? parsed[ACCESS_KEY] : null,
-      refreshToken: typeof parsed[REFRESH_KEY] === "string" ? parsed[REFRESH_KEY] : null,
-    };
-  } catch {
-    return {
-      accessToken: null,
-      refreshToken: null,
-    };
-  }
+  const verified = await verifySessionValue(raw, appEnv.SESSION_SECRET);
+  return verified ?? EMPTY_SESSION;
 }
 
 export async function writeSession(session: SessionState) {
   const cookieStore = await cookies();
-  cookieStore.set(
-    appEnv.SESSION_COOKIE_NAME,
-    JSON.stringify({
-      [ACCESS_KEY]: session.accessToken,
-      [REFRESH_KEY]: session.refreshToken,
-    }),
-    {
-      httpOnly: true,
-      sameSite: "strict",
-      secure: process.env.NODE_ENV === "production",
-      path: "/",
-    },
-  );
+  const signed = await signSessionValue(session, appEnv.SESSION_SECRET);
+
+  cookieStore.set(appEnv.SESSION_COOKIE_NAME, signed, {
+    httpOnly: true,
+    sameSite: "strict",
+    secure: process.env.NODE_ENV === "production",
+    path: "/",
+  });
 }
 
 export async function clearSession() {
