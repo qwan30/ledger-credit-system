@@ -8,11 +8,13 @@ export default tseslint.config(
       "dist/**",
       "coverage/**",
       "node_modules/**",
+      ".gitnexus/**",
+      ".codegraph/**",
+      ".agents/**",
+      "artifacts/**",
       "apps/web/**",
-      "apps/api-java/**",
       "packages/api-contracts/**",
       "apps/web/.next/**",
-      "apps/api-java/target/**",
       "packages/api-contracts/generated/**",
       "eslint.config.mjs"
     ]

@@ -39,7 +39,8 @@ export const envSchema = z.object({
   AUTH_OPERATOR_AUDIENCE: z.string().trim().min(1).default("ops-api"),
   AUTH_OIDC_ISSUER: z.string().trim().url().optional(),
   AUTH_OIDC_JWKS_URI: z.string().trim().url().optional(),
-  AUTH_OIDC_AUDIENCE: z.string().trim().min(1).optional()
+  AUTH_OIDC_AUDIENCE: z.string().trim().min(1).optional(),
+  CORS_ALLOWED_ORIGINS: z.string().trim().optional()
 });
 
 export type AppEnvironment = z.infer<typeof envSchema>;

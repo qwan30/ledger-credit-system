@@ -1,6 +1,6 @@
 import { AppException } from "@/common/errors/app-exception";
 
-type MoneyInput = bigint | number | string;
+export type MoneyInput = bigint | number | string;
 
 function toBigInt(value: MoneyInput): bigint {
   if (typeof value === "bigint") {
@@ -32,6 +32,20 @@ export class Money {
     return new Money(currency.toUpperCase(), toBigInt(minorUnits));
   }
 
+  static vnd(minorUnits: MoneyInput): Money {
+    return Money.fromMinorUnits("VND", minorUnits);
+  }
+
+  static toSafeNumber(minorUnits: bigint): number {
+    const numericMinorUnits = Number(minorUnits);
+
+    if (!Number.isSafeInteger(numericMinorUnits)) {
+      throw new AppException(500, "money_overflow", "Money value exceeds safe JSON integer range.");
+    }
+
+    return numericMinorUnits;
+  }
+
   add(other: Money): Money {
     this.assertSameCurrency(other);
     return new Money(this.currency, this.minorUnits + other.minorUnits);
@@ -54,16 +68,17 @@ export class Money {
     return this.minorUnits === 0n;
   }
 
-  toJSON(): { currency: string; minorUnits: number } {
-    const numericMinorUnits = Number(this.minorUnits);
-
-    if (!Number.isSafeInteger(numericMinorUnits)) {
-      throw new AppException(500, "money_overflow", "Money value exceeds safe JSON integer range.");
-    }
-
+  toWireString(): { currency: string; amountMinor: string } {
     return {
       currency: this.currency,
-      minorUnits: numericMinorUnits
+      amountMinor: this.minorUnits.toString()
+    };
+  }
+
+  toJSON(): { currency: string; minorUnits: number } {
+    return {
+      currency: this.currency,
+      minorUnits: Money.toSafeNumber(this.minorUnits)
     };
   }
 

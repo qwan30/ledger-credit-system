@@ -11,7 +11,7 @@ import { HttpExceptionFilter } from "@/common/errors/http-exception.filter";
 export async function applyAppSetup(app: NestFastifyApplication): Promise<void> {
   const config = app.get(AppConfigService);
 
-  await app.register(cors, { origin: true });
+  await app.register(cors, { origin: config.corsOrigin });
   await app.register(helmet);
   await app.register(rateLimit, {
     max: config.rateLimitMax,

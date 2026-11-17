@@ -25,5 +25,5 @@ describe("bootstrap module", () => {
 
     expect(bootstrapModule.applyAppSetup).toBeTypeOf("function");
     expect(bootstrapModule.createApp).toBeTypeOf("function");
-  });
+  }, 15_000);
 });

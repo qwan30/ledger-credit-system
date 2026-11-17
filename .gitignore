@@ -6,9 +6,12 @@ coverage
 !.env.example
 prisma/dev.db
 *.log
+*.stackdump
+__pycache__/
+*.pyc
 artifacts/benchmark
 apps/web/.next
 apps/web/node_modules
-apps/api-java/target
 packages/api-contracts/generated
 .codegraph/
+.gitnexus/

@@ -8,10 +8,12 @@ import { IdempotencyService } from "@/common/idempotency/idempotency.service";
 import type { RequestContext } from "@/common/http/request-context";
 import { Money } from "@/common/money/money";
 import { PrismaService } from "@/common/prisma/prisma.service";
+import { lockAccountsForUpdate } from "@/common/prisma/row-locks";
 import { AuditService } from "@/modules/audit/audit.service";
 import { ExternalRailRegistry } from "@/modules/transfers/external-rail.registry";
 import { ExternalRailService } from "@/modules/transfers/external-rail.service";
 import { LedgerService } from "@/modules/ledger/ledger.service";
+import { mapTransferResponse } from "@/modules/transfers/transfer-response.mapper";
 import type { CreateTransferRequest } from "@/modules/transfers/transfers.schemas";
 
 interface TransferMutationResult {
@@ -39,6 +41,13 @@ export class TransfersService {
       throw new AppException(400, "missing_idempotency_key", "Idempotency-Key header is required.");
     }
 
+    if (
+      input.destination.type === "INTERNAL_ACCOUNT" &&
+      input.sourceAccountId === input.destination.accountId
+    ) {
+      throw new AppException(422, "same_source_and_destination", "Source and destination accounts must be different.");
+    }
+
     if (!this.config.supportedCurrencies.includes(input.amount.currency)) {
       throw new AppException(422, "unsupported_currency", `Unsupported currency ${input.amount.currency}.`);
     }
@@ -60,6 +69,12 @@ export class TransfersService {
           body: idempotency.replay.body
         };
       }
+
+      const accountsToLock =
+        input.destination.type === "INTERNAL_ACCOUNT"
+          ? [input.sourceAccountId, input.destination.accountId]
+          : [input.sourceAccountId];
+      await lockAccountsForUpdate(tx, accountsToLock);
 
       const sourceAccount = await tx.account.findUnique({
         where: { id: input.sourceAccountId },
@@ -279,7 +294,7 @@ export class TransfersService {
       return {
         statusCode: 202,
         body: responseBody,
-        enqueueTransferId: transfer.id,
+        enqueueTransferId: transfer.id
       };
     });
 
@@ -308,32 +323,6 @@ export class TransfersService {
 
     assertCustomerOwnsResource(context, transfer.sourceAccount.customerId);
 
-    return {
-      transferRequestId: transfer.id,
-      status: transfer.status,
-      amount: {
-        currency: transfer.currency,
-        minorUnits: Number(transfer.amountMinor)
-      },
-      sourceAccountId: transfer.sourceAccountId,
-      destination:
-        transfer.transferType === "INTERNAL"
-          ? {
-              type: "INTERNAL_ACCOUNT",
-              accountId: transfer.destinationAccountId
-            }
-          : {
-              type: "EXTERNAL_BANK",
-              provider: transfer.externalRailProvider ?? this.config.externalRailDefaultProvider,
-              bankCode: transfer.destinationExternalBankCode,
-              accountNumber: transfer.destinationExternalAccountNumber,
-              accountName: transfer.destinationExternalAccountName
-            },
-      externalReference: transfer.externalReference,
-      externalRailProvider: transfer.externalRailProvider ?? this.config.externalRailDefaultProvider,
-      failureReason: transfer.failureReason,
-      createdAt: transfer.createdAt.toISOString(),
-      settledAt: transfer.settledAt?.toISOString()
-    };
+    return mapTransferResponse(transfer, this.config.externalRailDefaultProvider);
   }
 }

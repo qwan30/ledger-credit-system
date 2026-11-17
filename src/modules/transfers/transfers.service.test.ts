@@ -379,4 +379,78 @@ describe("TransfersService", () => {
       code: "external_rail_provider_not_supported"
     });
   });
+
+  it("acquires row-level locks on affected accounts before checking source balance", async () => {
+    const callOrder: string[] = [];
+    const executeRaw = vi.fn().mockImplementation(() => {
+      callOrder.push("lock");
+      return Promise.resolve(2);
+    });
+    const tx = {
+      $executeRaw: executeRaw,
+      account: {
+        findUnique: vi
+          .fn()
+          .mockImplementationOnce(() => {
+            callOrder.push("read-source");
+            return Promise.resolve({
+              id: "00000000-0000-0000-0000-000000000002",
+              customerId: "customer-1",
+              status: "ACTIVE",
+              currency: "VND",
+              ledgerAccount: { id: "ledger-source" },
+              balanceProjection: { currentMinor: 200_000n }
+            });
+          })
+          .mockResolvedValueOnce({
+            id: "00000000-0000-0000-0000-000000000001",
+            currency: "VND",
+            ledgerAccount: { id: "ledger-destination" }
+          })
+      },
+      transferRequest: {
+        create: vi.fn().mockResolvedValue({ id: "transfer-locked-1" }),
+        update: vi
+          .fn()
+          .mockResolvedValueOnce({})
+          .mockResolvedValueOnce({})
+          .mockResolvedValueOnce({
+            id: "transfer-locked-1",
+            status: "SETTLED",
+            correlationId: "corr-1"
+          })
+      }
+    } as never;
+
+    const service = new TransfersService(
+      { $transaction: vi.fn((callback) => callback(tx)) } as never,
+      { supportedCurrencies: ["VND", "USD"] } as never,
+      { postJournalEntry: vi.fn().mockResolvedValue(undefined) } as never,
+      { recordInTransaction: vi.fn().mockResolvedValue(undefined) } as never,
+      {
+        begin: vi.fn().mockResolvedValue({ recordId: "idem-lock-1" }),
+        complete: vi.fn().mockResolvedValue(undefined)
+      } as never,
+      { get: vi.fn() } as never,
+      { enqueueTransferSubmission: vi.fn() } as never
+    );
+
+    await service.createTransfer(
+      {
+        sourceAccountId: "00000000-0000-0000-0000-000000000002",
+        destination: {
+          type: "INTERNAL_ACCOUNT",
+          accountId: "00000000-0000-0000-0000-000000000001"
+        },
+        amount: {
+          currency: "VND",
+          minorUnits: 65_000
+        }
+      },
+      context
+    );
+
+    expect(callOrder[0]).toBe("lock");
+    expect(callOrder[1]).toBe("read-source");
+  });
 });

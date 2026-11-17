@@ -18,4 +18,15 @@ describe("Money", () => {
   it("throws on currency mismatch", () => {
     expect(() => Money.fromMinorUnits("USD", 1).add(Money.fromMinorUnits("EUR", 1))).toThrow(AppException);
   });
+
+  it("supports VND lossless string serialization beyond IEEE-754 safe integer limits", () => {
+    const largeVnd = Money.vnd("99999999999999999999");
+
+    expect(largeVnd.currency).toBe("VND");
+    expect(largeVnd.minorUnits).toBe(99_999_999_999_999_999_999n);
+    expect(largeVnd.toWireString()).toEqual({
+      currency: "VND",
+      amountMinor: "99999999999999999999"
+    });
+  });
 });

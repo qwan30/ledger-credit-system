@@ -3,6 +3,7 @@ import type { Prisma } from "@prisma/client";
 
 import { AppException } from "@/common/errors/app-exception";
 import { Money } from "@/common/money/money";
+import { lockAccountsForUpdate } from "@/common/prisma/row-locks";
 
 type PostingDirection = "DEBIT" | "CREDIT";
 type NormalBalanceDirection = "DEBIT" | "CREDIT";
@@ -47,18 +48,24 @@ export class LedgerService {
       throw new AppException(422, "currency_mismatch", "All postings in a journal entry must share the same currency.");
     }
 
+    const uniqueLedgerAccountIds = [...new Set(input.postings.map((posting) => posting.ledgerAccountId))];
     const ledgerAccounts = await tx.ledgerAccount.findMany({
       where: {
         id: {
-          in: input.postings.map((posting) => posting.ledgerAccountId)
+          in: uniqueLedgerAccountIds
         }
       }
     });
     const ledgerAccountMap = new Map(ledgerAccounts.map((ledgerAccount) => [ledgerAccount.id, ledgerAccount]));
 
-    if (ledgerAccounts.length !== input.postings.length) {
+    if (ledgerAccounts.length !== uniqueLedgerAccountIds.length) {
       throw new AppException(422, "missing_ledger_account", "At least one ledger account does not exist.");
     }
+
+    const customerAccountIds = ledgerAccounts
+      .map((ledgerAccount) => ledgerAccount.accountId)
+      .filter((accountId): accountId is string => Boolean(accountId));
+    await lockAccountsForUpdate(tx, customerAccountIds);
 
     const journalEntry = await tx.journalEntry.create({
       data: {
@@ -149,7 +156,11 @@ export class LedgerService {
     });
 
     if (!ledgerAccount) {
-      throw new AppException(500, "system_ledger_account_missing", `Missing system ledger account for ${category}/${currency}.`);
+      throw new AppException(
+        500,
+        "system_ledger_account_missing",
+        `Missing system ledger account for ${category}/${currency}.`
+      );
     }
 
     return ledgerAccount;

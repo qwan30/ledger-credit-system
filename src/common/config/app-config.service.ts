@@ -106,4 +106,19 @@ export class AppConfigService {
   get authOidcAudience(): string | undefined {
     return this.configService.get("AUTH_OIDC_AUDIENCE", { infer: true });
   }
+
+  get corsOrigin(): boolean | string[] {
+    const configured = this.configService.get("CORS_ALLOWED_ORIGINS", { infer: true });
+    if (configured) {
+      const origins = configured
+        .split(",")
+        .map((origin) => origin.trim())
+        .filter(Boolean);
+      if (origins.length > 0) {
+        return origins;
+      }
+    }
+
+    return this.nodeEnv !== "production";
+  }
 }

@@ -1,3 +1,4 @@
+import { timingSafeEqual } from "node:crypto";
 import { Inject, Injectable, OnModuleInit } from "@nestjs/common";
 import type { Prisma } from "@prisma/client";
 
@@ -11,6 +12,7 @@ import { AuditService } from "@/modules/audit/audit.service";
 import type { ExternalRailTransfer, NormalizedExternalRailEvent } from "@/modules/transfers/external-rail.adapter";
 import { ExternalRailRegistry } from "@/modules/transfers/external-rail.registry";
 import { LedgerService } from "@/modules/ledger/ledger.service";
+import { mapTransferResponse } from "@/modules/transfers/transfer-response.mapper";
 
 @Injectable()
 export class ExternalRailService implements OnModuleInit {
@@ -30,7 +32,17 @@ export class ExternalRailService implements OnModuleInit {
   }
 
   assertCallbackSecret(secret: string | string[] | undefined): void {
-    if (typeof secret !== "string" || secret !== this.config.externalRailCallbackSecret) {
+    if (typeof secret !== "string") {
+      throw new AppException(401, "invalid_external_rail_secret", "External rail callback secret is invalid.");
+    }
+
+    const providedBuffer = Buffer.from(secret, "utf8");
+    const expectedBuffer = Buffer.from(this.config.externalRailCallbackSecret, "utf8");
+
+    if (
+      providedBuffer.byteLength !== expectedBuffer.byteLength ||
+      !timingSafeEqual(providedBuffer, expectedBuffer)
+    ) {
       throw new AppException(401, "invalid_external_rail_secret", "External rail callback secret is invalid.");
     }
   }
@@ -88,7 +100,7 @@ export class ExternalRailService implements OnModuleInit {
     });
 
     const updated = await this.loadTransferOrThrow(transferRequestId);
-    return this.mapTransferResponse(updated);
+    return mapTransferResponse(updated, this.config.externalRailDefaultProvider);
   }
 
   async redriveTransfer(transferRequestId: string, context: RequestContext) {
@@ -185,20 +197,21 @@ export class ExternalRailService implements OnModuleInit {
 
       if (event.eventType === "SETTLED") {
         if (transferRecord.status === "PENDING_EXTERNAL") {
+          const settledAt = new Date();
           await tx.transferRequest.update({
             where: {
               id: transferRecord.id
             },
             data: {
               status: "SETTLED",
-              settledAt: new Date()
+              settledAt
             }
           });
 
           return {
             ...transferRecord,
             status: "SETTLED",
-            settledAt: new Date()
+            settledAt
           };
         }
 
@@ -297,7 +310,7 @@ export class ExternalRailService implements OnModuleInit {
       }
     );
 
-    return this.mapTransferResponse(transfer);
+    return mapTransferResponse(transfer, this.config.externalRailDefaultProvider);
   }
 
   private mapAuditAction(eventType: NormalizedExternalRailEvent["eventType"], transferStatus: string) {
@@ -349,50 +362,6 @@ export class ExternalRailService implements OnModuleInit {
       transferRequestId: transfer.id,
       externalReference: transfer.externalReference,
       destinationExternalAccountNumber: transfer.destinationExternalAccountNumber
-    };
-  }
-
-  private mapTransferResponse(transfer: {
-    id: string;
-    status: string;
-    amountMinor: bigint;
-    currency: string;
-    sourceAccountId: string;
-    destinationAccountId: string | null;
-    destinationExternalBankCode: string | null;
-    destinationExternalAccountNumber: string | null;
-    destinationExternalAccountName: string | null;
-    externalReference: string | null;
-    externalRailProvider: string | null;
-    failureReason: string | null;
-    createdAt: Date;
-    settledAt?: Date | null;
-  }) {
-    return {
-      transferRequestId: transfer.id,
-      status: transfer.status,
-      amount: {
-        currency: transfer.currency,
-        minorUnits: Number(transfer.amountMinor)
-      },
-      sourceAccountId: transfer.sourceAccountId,
-      destination:
-        transfer.destinationAccountId
-          ? {
-              type: "INTERNAL_ACCOUNT",
-              accountId: transfer.destinationAccountId
-            }
-          : {
-              type: "EXTERNAL_BANK",
-              bankCode: transfer.destinationExternalBankCode,
-              accountNumber: transfer.destinationExternalAccountNumber,
-              accountName: transfer.destinationExternalAccountName
-            },
-      externalRailProvider: transfer.externalRailProvider,
-      externalReference: transfer.externalReference,
-      failureReason: transfer.failureReason,
-      createdAt: transfer.createdAt.toISOString(),
-      settledAt: transfer.settledAt?.toISOString()
     };
   }
 }

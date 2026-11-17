@@ -227,42 +227,56 @@ describe("CreditService", () => {
     });
   });
 
-  it("approves an assessment under review and records reviewer metadata", async () => {
-    const update = vi.fn().mockResolvedValue({
-      id: "assessment-1",
-      customerId: "customer-1",
-      status: "APPROVED",
-      score: 740,
-      rationaleSummary: "stable inflows",
-      requestedBy: "ops-user",
-      reviewedByActorId: "analyst-1",
-      reviewedByActorType: "ANALYST",
-      reviewDecisionedAt: new Date("2026-03-16T00:00:00.000Z"),
-      reviewRationale: "manual review approved",
-      creditProfileSnapshot: {
-        paymentHistoryPoints: 180,
-        averageBalanceMinor: 450_000n,
-        transactionFrequency: 14,
-        snapshotVersion: "v1"
+  it("approves an assessment under review atomically inside a transaction and records reviewer metadata", async () => {
+    const updateMany = vi.fn().mockResolvedValue({ count: 1 });
+    const findUnique = vi
+      .fn()
+      .mockResolvedValueOnce({
+        id: "assessment-1",
+        customerId: "customer-1",
+        status: "UNDER_REVIEW",
+        creditProfileSnapshot: {
+          paymentHistoryPoints: 180,
+          averageBalanceMinor: 450_000n,
+          transactionFrequency: 14,
+          snapshotVersion: "v1"
+        }
+      })
+      .mockResolvedValueOnce({
+        id: "assessment-1",
+        customerId: "customer-1",
+        status: "APPROVED",
+        score: 740,
+        rationaleSummary: "stable inflows",
+        requestedBy: "ops-user",
+        reviewedByActorId: "analyst-1",
+        reviewedByActorType: "ANALYST",
+        reviewDecisionedAt: new Date("2026-03-16T00:00:00.000Z"),
+        reviewRationale: "manual review approved",
+        creditProfileSnapshot: {
+          paymentHistoryPoints: 180,
+          averageBalanceMinor: 450_000n,
+          transactionFrequency: 14,
+          snapshotVersion: "v1"
+        }
+      });
+    const recordInTransaction = vi.fn().mockResolvedValue(undefined);
+    const tx = {
+      creditAssessment: {
+        findUnique,
+        updateMany
       }
-    });
+    };
     const service = new CreditService(
       {
-        creditAssessment: {
-          findUnique: vi.fn().mockResolvedValue({
-            id: "assessment-1",
-            customerId: "customer-1",
-            status: "UNDER_REVIEW"
-          }),
-          update
-        }
+        $transaction: vi.fn((callback) => callback(tx))
       } as never,
       {
         scoreApproveThreshold: 700,
         scoreRejectThreshold: 550
       } as never,
       {
-        record: vi.fn().mockResolvedValue(undefined)
+        recordInTransaction
       } as never,
       {} as never
     );
@@ -283,7 +297,12 @@ describe("CreditService", () => {
       }
     );
 
-    expect(update).toHaveBeenCalled();
+    expect(updateMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: { id: "assessment-1", status: "UNDER_REVIEW" }
+      })
+    );
+    expect(recordInTransaction).toHaveBeenCalled();
     expect(result.status).toBe("APPROVED");
     expect(result.reviewDecision).toEqual({
       reviewedBy: {
@@ -296,22 +315,25 @@ describe("CreditService", () => {
   });
 
   it("rejects review actions for assessments that are not under review", async () => {
+    const tx = {
+      creditAssessment: {
+        findUnique: vi.fn().mockResolvedValue({
+          id: "assessment-1",
+          customerId: "customer-1",
+          status: "APPROVED"
+        })
+      }
+    };
     const service = new CreditService(
       {
-        creditAssessment: {
-          findUnique: vi.fn().mockResolvedValue({
-            id: "assessment-1",
-            customerId: "customer-1",
-            status: "APPROVED"
-          })
-        }
+        $transaction: vi.fn((callback) => callback(tx))
       } as never,
       {
         scoreApproveThreshold: 700,
         scoreRejectThreshold: 550
       } as never,
       {
-        record: vi.fn().mockResolvedValue(undefined)
+        recordInTransaction: vi.fn().mockResolvedValue(undefined)
       } as never,
       {} as never
     );
@@ -333,5 +355,53 @@ describe("CreditService", () => {
         }
       )
     ).rejects.toBeInstanceOf(AppException);
+  });
+
+  it("does not mix mismatched currencies when computing averageBalanceMinor", async () => {
+    const createSnapshot = vi.fn().mockResolvedValue({ id: "snapshot-vnd" });
+    const tx = {
+      customer: {
+        findUnique: vi.fn().mockResolvedValue({
+          id: "customer-1",
+          accounts: [
+            { currency: "VND", balanceProjection: { currentMinor: 10_000_000n } },
+            { currency: "VND", balanceProjection: { currentMinor: 20_000_000n } },
+            { currency: "USD", balanceProjection: { currentMinor: 100n } }
+          ]
+        })
+      },
+      transferRequest: {
+        count: vi.fn().mockResolvedValueOnce(5).mockResolvedValueOnce(0)
+      },
+      creditProfileSnapshot: { create: createSnapshot },
+      creditAssessment: {
+        create: vi.fn().mockResolvedValue({ id: "a-1", status: "REQUESTED" }),
+        update: vi
+          .fn()
+          .mockResolvedValueOnce({ id: "a-1", status: "DATA_COLLECTED" })
+          .mockResolvedValueOnce({ id: "a-1", status: "SCORED", score: 710, rationaleSummary: "ok" })
+          .mockResolvedValueOnce({ id: "a-1", status: "UNDER_REVIEW", score: 710, rationaleSummary: "ok" })
+      }
+    } as never;
+
+    const service = new CreditService(
+      { $transaction: vi.fn((cb) => cb(tx)) } as never,
+      { scoreApproveThreshold: 700, scoreRejectThreshold: 550 } as never,
+      { recordInTransaction: vi.fn().mockResolvedValue(undefined) } as never,
+      {
+        begin: vi.fn().mockResolvedValue({ recordId: "idem-c-1" }),
+        complete: vi.fn().mockResolvedValue(undefined)
+      } as never
+    );
+
+    await service.createAssessment({ customerId: "customer-1", requestedBy: "customer-1" }, context);
+
+    expect(createSnapshot).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({
+          averageBalanceMinor: 15_000_000n
+        })
+      })
+    );
   });
 });

@@ -11,24 +11,16 @@ export interface AuditRecordInput {
   metadata?: Prisma.InputJsonValue;
 }
 
+const DEFAULT_AUDIT_SEARCH_LIMIT = 50;
+const MAX_AUDIT_SEARCH_LIMIT = 200;
+
 @Injectable()
 export class AuditService {
   constructor(@Inject(PrismaService) private readonly prisma: PrismaService) {}
 
   async record(context: RequestContext | undefined, input: AuditRecordInput): Promise<void> {
-    const auditData = {
-      actorType: context?.actor?.actorType ?? "SYSTEM",
-      actorId: context?.actor?.actorId ?? null,
-      actionType: input.actionType,
-      resourceType: input.resourceType,
-      resourceId: input.resourceId,
-      correlationId: context?.correlationId ?? null,
-      idempotencyKey: context?.idempotencyKey ?? null,
-      metadata: input.metadata ?? {}
-    };
-
     await this.prisma.auditEvent.create({
-      data: auditData
+      data: this.buildAuditData(context, input)
     });
   }
 
@@ -37,19 +29,8 @@ export class AuditService {
     context: RequestContext | undefined,
     input: AuditRecordInput
   ): Promise<void> {
-    const auditData = {
-      actorType: context?.actor?.actorType ?? "SYSTEM",
-      actorId: context?.actor?.actorId ?? null,
-      actionType: input.actionType,
-      resourceType: input.resourceType,
-      resourceId: input.resourceId,
-      correlationId: context?.correlationId ?? null,
-      idempotencyKey: context?.idempotencyKey ?? null,
-      metadata: input.metadata ?? {}
-    };
-
     await tx.auditEvent.create({
-      data: auditData
+      data: this.buildAuditData(context, input)
     });
   }
 
@@ -60,6 +41,11 @@ export class AuditService {
     idempotencyKey?: string;
     limit?: number;
   }) {
+    const normalizedLimit =
+      typeof filters.limit === "number" && Number.isFinite(filters.limit)
+        ? Math.min(Math.max(1, Math.trunc(filters.limit)), MAX_AUDIT_SEARCH_LIMIT)
+        : DEFAULT_AUDIT_SEARCH_LIMIT;
+
     return this.prisma.auditEvent.findMany({
       where: {
         ...(filters.resourceType ? { resourceType: filters.resourceType } : {}),
@@ -70,7 +56,20 @@ export class AuditService {
       orderBy: {
         occurredAt: "desc"
       },
-      take: filters.limit ?? 50
+      take: normalizedLimit
     });
+  }
+
+  private buildAuditData(context: RequestContext | undefined, input: AuditRecordInput) {
+    return {
+      actorType: context?.actor?.actorType ?? "SYSTEM",
+      actorId: context?.actor?.actorId ?? null,
+      actionType: input.actionType,
+      resourceType: input.resourceType,
+      resourceId: input.resourceId,
+      correlationId: context?.correlationId ?? null,
+      idempotencyKey: context?.idempotencyKey ?? null,
+      metadata: input.metadata ?? {}
+    };
   }
 }

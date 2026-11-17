@@ -6,7 +6,7 @@ const defaultEnvironment: Record<string, string> = {
   NODE_ENV: "test",
   DATABASE_URL: "postgresql://postgres:postgres@localhost:55432/ledger_credit_system?schema=public",
   JWT_SECRET: "verify-full-secret-123456",
-  SUPPORTED_CURRENCIES: "USD",
+  SUPPORTED_CURRENCIES: "VND,USD",
   BUSINESS_TIMEZONE: "UTC",
   CLOSE_WINDOW_CRON: "0 0 * * *",
   BATCH_SHARD_SIZE: "500",

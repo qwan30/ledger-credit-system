@@ -1,8 +1,16 @@
 import { z } from "zod";
 
+export const minorUnitsInputSchema = z.union([
+  z.number().int().safe(),
+  z
+    .string()
+    .trim()
+    .regex(/^-?\d+$/, "Minor units string must contain only integer digits.")
+]);
+
 export const moneySchema = z.object({
   currency: z.string().trim().length(3).transform((value) => value.toUpperCase()),
-  minorUnits: z.number().int().safe()
+  minorUnits: minorUnitsInputSchema
 });
 
 export const internalDestinationSchema = z.object({
@@ -27,11 +35,20 @@ export const externalDestinationSchema = z.object({
   accountName: z.string().trim().min(1).max(200)
 });
 
-export const createTransferSchema = z.object({
-  sourceAccountId: z.string().uuid(),
-  destination: z.union([internalDestinationSchema, externalDestinationSchema]),
-  amount: moneySchema,
-  purpose: z.string().trim().max(200).optional()
-});
+export const createTransferSchema = z
+  .object({
+    sourceAccountId: z.string().uuid(),
+    destination: z.union([internalDestinationSchema, externalDestinationSchema]),
+    amount: moneySchema,
+    purpose: z.string().trim().max(200).optional()
+  })
+  .refine(
+    (value) =>
+      value.destination.type !== "INTERNAL_ACCOUNT" || value.sourceAccountId !== value.destination.accountId,
+    {
+      message: "Source and destination accounts must be different.",
+      path: ["destination", "accountId"]
+    }
+  );
 
 export type CreateTransferRequest = z.infer<typeof createTransferSchema>;

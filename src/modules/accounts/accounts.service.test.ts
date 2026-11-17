@@ -113,22 +113,42 @@ describe("AccountsService", () => {
     expect(result.nextCursor).toBeDefined();
   });
 
-  it("requires a linked ledger account for transfer reads", async () => {
+  it("clamps oversized limit > 100 and still computes nextCursor accurately", async () => {
+    const rows = Array.from({ length: 101 }, (_, idx) => ({
+      id: `line-${idx}`,
+      accountId: "account-1",
+      journalEntryId: `journal-${idx}`,
+      postingId: `posting-${idx}`,
+      effectiveAt: new Date("2026-03-15T00:00:00.000Z"),
+      amountMinor: 1_000n,
+      currency: "VND",
+      direction: "CREDIT",
+      runningBalanceMinor: BigInt((idx + 1) * 1_000),
+      journalEntry: {
+        sourceOperationType: "INTERNAL_TRANSFER"
+      }
+    }));
+
     const service = new AccountsService(
       {
         account: {
           findUnique: vi.fn().mockResolvedValue({
             id: "account-1",
-            customerId: "customer-1",
-            ledgerAccount: null
+            customerId: "customer-1"
           })
+        },
+        accountStatementProjection: {
+          findMany: vi.fn().mockResolvedValue(rows)
         }
       } as never,
       {
-        record: vi.fn()
+        record: vi.fn().mockResolvedValue(undefined)
       } as never
     );
 
-    await expect(service.getAccountForTransfer("account-1")).rejects.toBeInstanceOf(AppException);
+    const result = await service.getLedgerEntries("account-1", context, undefined, 500);
+
+    expect(result.items).toHaveLength(100);
+    expect(result.nextCursor).toBeDefined();
   });
 });

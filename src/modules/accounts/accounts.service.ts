@@ -3,9 +3,13 @@ import { Inject, Injectable } from "@nestjs/common";
 import { assertCustomerOwnsResource } from "@/common/auth/authorization";
 import { AppException } from "@/common/errors/app-exception";
 import type { RequestContext } from "@/common/http/request-context";
+import { Money } from "@/common/money/money";
 import { decodeCursor, encodeCursor } from "@/common/pagination/cursor";
 import { PrismaService } from "@/common/prisma/prisma.service";
 import { AuditService } from "@/modules/audit/audit.service";
+
+const DEFAULT_PAGE_LIMIT = 20;
+const MAX_PAGE_LIMIT = 100;
 
 @Injectable()
 export class AccountsService {
@@ -37,15 +41,12 @@ export class AccountsService {
 
     return {
       accountId: account.id,
-      amount: {
-        currency: account.currency,
-        minorUnits: Number(account.balanceProjection?.currentMinor ?? 0n)
-      },
+      amount: Money.fromMinorUnits(account.currency, account.balanceProjection?.currentMinor ?? 0n).toJSON(),
       status: account.status
     };
   }
 
-  async getLedgerEntries(accountId: string, context: RequestContext, cursor?: string, limit = 20) {
+  async getLedgerEntries(accountId: string, context: RequestContext, cursor?: string, limit = DEFAULT_PAGE_LIMIT) {
     const account = await this.prisma.account.findUnique({
       where: { id: accountId }
     });
@@ -56,6 +57,8 @@ export class AccountsService {
 
     assertCustomerOwnsResource(context, account.customerId);
 
+    const effectiveLimit =
+      Number.isFinite(limit) ? Math.min(Math.max(1, Math.trunc(limit)), MAX_PAGE_LIMIT) : DEFAULT_PAGE_LIMIT;
     const decodedCursor = decodeCursor(cursor);
     const statementLines = await this.prisma.accountStatementProjection.findMany({
       where: {
@@ -82,7 +85,7 @@ export class AccountsService {
         journalEntry: true
       },
       orderBy: [{ effectiveAt: "desc" }, { id: "desc" }],
-      take: Math.min(limit, 100) + 1
+      take: effectiveLimit + 1
     });
 
     await this.auditService.record(context, {
@@ -91,21 +94,18 @@ export class AccountsService {
       resourceId: accountId
     });
 
-    const hasMore = statementLines.length > limit;
-    const items = statementLines.slice(0, limit).map((line) => ({
+    const hasMore = statementLines.length > effectiveLimit;
+    const items = statementLines.slice(0, effectiveLimit).map((line) => ({
       accountId: line.accountId,
       journalEntryId: line.journalEntryId,
       postingId: line.postingId,
       effectiveAt: line.effectiveAt.toISOString(),
-      amount: {
-        currency: line.currency,
-        minorUnits: Number(line.amountMinor)
-      },
+      amount: Money.fromMinorUnits(line.currency, line.amountMinor).toJSON(),
       direction: line.direction,
-      runningBalanceMinor: Number(line.runningBalanceMinor),
+      runningBalanceMinor: Money.toSafeNumber(line.runningBalanceMinor),
       sourceOperationType: line.journalEntry.sourceOperationType
     }));
-    const next = hasMore ? statementLines[limit] : undefined;
+    const next = hasMore ? statementLines[effectiveLimit] : undefined;
 
     return {
       items,
@@ -116,25 +116,5 @@ export class AccountsService {
           })
         : undefined
     };
-  }
-
-  async getAccountForTransfer(accountId: string) {
-    const account = await this.prisma.account.findUnique({
-      where: { id: accountId },
-      include: {
-        ledgerAccount: true,
-        balanceProjection: true
-      }
-    });
-
-    if (!account) {
-      throw new AppException(404, "account_not_found", "Account was not found.");
-    }
-
-    if (!account.ledgerAccount) {
-      throw new AppException(500, "ledger_account_missing", "Account is missing a linked ledger account.");
-    }
-
-    return account;
   }
 }

@@ -122,4 +122,93 @@ describe("LedgerService", () => {
       )
     ).rejects.toBeInstanceOf(AppException);
   });
+
+  it("locks affected accounts in sorted order and supports multiple postings on the same ledger account", async () => {
+    const executeRaw = vi.fn().mockResolvedValue(2);
+    const tx = {
+      $executeRaw: executeRaw,
+      ledgerAccount: {
+        findMany: vi.fn().mockResolvedValue([
+          {
+            id: "ledger-z",
+            accountId: "00000000-0000-0000-0000-000000000009",
+            normalBalanceDirection: "CREDIT"
+          },
+          {
+            id: "ledger-a",
+            accountId: "00000000-0000-0000-0000-000000000001",
+            normalBalanceDirection: "CREDIT"
+          }
+        ])
+      },
+      journalEntry: {
+        create: vi.fn().mockResolvedValue({
+          id: "journal-split",
+          effectiveAt: new Date("2026-06-17T00:00:00.000Z")
+        })
+      },
+      posting: {
+        create: vi
+          .fn()
+          .mockResolvedValueOnce({
+            id: "p-1",
+            ledgerAccountId: "ledger-z",
+            amountMinor: 100_000n,
+            currency: "VND",
+            direction: "DEBIT"
+          })
+          .mockResolvedValueOnce({
+            id: "p-2",
+            ledgerAccountId: "ledger-a",
+            amountMinor: 98_500n,
+            currency: "VND",
+            direction: "CREDIT"
+          })
+          .mockResolvedValueOnce({
+            id: "p-3",
+            ledgerAccountId: "ledger-a",
+            amountMinor: 1_500n,
+            currency: "VND",
+            direction: "CREDIT"
+          })
+      },
+      balanceProjection: {
+        findUnique: vi
+          .fn()
+          .mockResolvedValueOnce({ currentMinor: 500_000n })
+          .mockResolvedValueOnce({ currentMinor: 0n })
+          .mockResolvedValueOnce({ currentMinor: 98_500n }),
+        upsert: vi.fn().mockResolvedValue(undefined)
+      },
+      accountStatementProjection: {
+        create: vi.fn().mockResolvedValue(undefined)
+      }
+    };
+
+    const service = new LedgerService();
+    const result = await service.postJournalEntry(tx as never, {
+      effectiveAt: new Date("2026-06-17T00:00:00.000Z"),
+      sourceOperationType: "QR_SPLIT_POSTING",
+      postings: [
+        {
+          ledgerAccountId: "ledger-z",
+          direction: "DEBIT",
+          amount: Money.vnd(100_000)
+        },
+        {
+          ledgerAccountId: "ledger-a",
+          direction: "CREDIT",
+          amount: Money.vnd(98_500)
+        },
+        {
+          ledgerAccountId: "ledger-a",
+          direction: "CREDIT",
+          amount: Money.vnd(1_500)
+        }
+      ]
+    });
+
+    expect(executeRaw).toHaveBeenCalled();
+    expect(result.postings).toHaveLength(3);
+  });
 });

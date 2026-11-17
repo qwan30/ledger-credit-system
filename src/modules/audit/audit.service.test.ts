@@ -87,4 +87,19 @@ describe("AuditService", () => {
       take: 10
     });
   });
+
+  it("clamps invalid or oversized search limits safely", async () => {
+    const findMany = vi.fn().mockResolvedValue([]);
+    const service = new AuditService({
+      auditEvent: {
+        findMany
+      }
+    } as never);
+
+    await service.search({ limit: Number.NaN });
+    await service.search({ limit: 99_999 });
+
+    expect(findMany).toHaveBeenNthCalledWith(1, expect.objectContaining({ take: 50 }));
+    expect(findMany).toHaveBeenNthCalledWith(2, expect.objectContaining({ take: 200 }));
+  });
 });

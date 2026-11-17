@@ -7,6 +7,7 @@ import { JobsService } from "@/common/jobs/jobs.service";
 import { Money } from "@/common/money/money";
 import type { RequestContext } from "@/common/http/request-context";
 import { PrismaService } from "@/common/prisma/prisma.service";
+import { lockAccountsForUpdate } from "@/common/prisma/row-locks";
 import { AuditService } from "@/modules/audit/audit.service";
 import { LedgerService } from "@/modules/ledger/ledger.service";
 
@@ -25,10 +26,10 @@ interface BatchAccountSnapshot {
   } | null;
 }
 
-interface BalanceProjectionUpsertRow {
+interface BalanceProjectionDeltaRow {
   accountId: string;
   currency: string;
-  currentMinor: bigint;
+  deltaMinor: bigint;
   journalEntryId: string;
 }
 
@@ -52,13 +53,42 @@ export class BatchService implements OnModuleInit {
   }
 
   async runBatch(triggeredBy: string): Promise<string> {
+    const now = new Date();
+    const batchRunDelegate = this.prisma.batchRun as {
+      findFirst?: (args: unknown) => Promise<{ id: string } | null>;
+    };
+
+    if (typeof batchRunDelegate?.findFirst === "function") {
+      const startOfDayUtc = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
+      const nextDayUtc = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1));
+      const existingWindowRun = await batchRunDelegate.findFirst({
+        where: {
+          batchType: "end-of-day-interest-close",
+          scheduledFor: {
+            gte: startOfDayUtc,
+            lt: nextDayUtc
+          },
+          status: {
+            in: ["RUNNING", "COMPLETED"]
+          }
+        },
+        orderBy: {
+          createdAt: "desc"
+        }
+      });
+
+      if (existingWindowRun) {
+        return existingWindowRun.id;
+      }
+    }
+
     const correlationId = crypto.randomUUID();
     const batchRun = await this.prisma.batchRun.create({
       data: {
         batchType: "end-of-day-interest-close",
         status: "RUNNING",
-        scheduledFor: new Date(),
-        startedAt: new Date(),
+        scheduledFor: now,
+        startedAt: now,
         correlationId
       }
     });
@@ -98,43 +128,7 @@ export class BatchService implements OnModuleInit {
 
     await this.processBatchRunAccounts(batchRun.id, accounts);
 
-    const [processedCount, successCount, failureCount] = await Promise.all([
-      this.prisma.batchRunItem.count({
-        where: { batchRunId: batchRun.id }
-      }),
-      this.prisma.batchRunItem.count({
-        where: {
-          batchRunId: batchRun.id,
-          status: "COMPLETED"
-        }
-      }),
-      this.prisma.batchRunItem.count({
-        where: {
-          batchRunId: batchRun.id,
-          status: "FAILED"
-        }
-      })
-    ]);
-
-    const finalStatus =
-      failureCount === 0 ? "COMPLETED" : successCount > 0 ? "PARTIALLY_FAILED" : "FAILED";
-    await this.prisma.batchRun.update({
-      where: { id: batchRun.id },
-      data: {
-        status: finalStatus,
-        completedAt: new Date(),
-        processedCount,
-        successCount,
-        failureCount,
-        ...(failureCount > 0
-          ? {
-              failureSummary: {
-                failedItems: failureCount
-              }
-            }
-          : {})
-      }
-    });
+    const finalStatus = await this.finalizeBatchRunSummary(batchRun.id);
 
     await this.auditService.record(
       {
@@ -200,6 +194,8 @@ export class BatchService implements OnModuleInit {
       failedItems.map((item) => item.resourceId)
     );
 
+    await this.finalizeBatchRunSummary(batchRunId);
+
     await this.auditService.record(context, {
       actionType: "batch.retry_requested",
       resourceType: "batch_run",
@@ -212,6 +208,51 @@ export class BatchService implements OnModuleInit {
     return {
       retriedCount: failedItems.length
     };
+  }
+
+  private async finalizeBatchRunSummary(batchRunId: string): Promise<"COMPLETED" | "PARTIALLY_FAILED" | "FAILED"> {
+    const [processedCount, successCount, failureCount] = await Promise.all([
+      this.prisma.batchRunItem.count({
+        where: { batchRunId }
+      }),
+      this.prisma.batchRunItem.count({
+        where: {
+          batchRunId,
+          status: "COMPLETED"
+        }
+      }),
+      this.prisma.batchRunItem.count({
+        where: {
+          batchRunId,
+          status: "FAILED"
+        }
+      })
+    ]);
+
+    const finalStatus =
+      failureCount === 0 ? "COMPLETED" : successCount > 0 ? "PARTIALLY_FAILED" : "FAILED";
+
+    await this.prisma.batchRun.update({
+      where: { id: batchRunId },
+      data: {
+        status: finalStatus,
+        completedAt: new Date(),
+        processedCount,
+        successCount,
+        failureCount,
+        ...(failureCount > 0
+          ? {
+              failureSummary: {
+                failedItems: failureCount
+              }
+            }
+          : {
+              failureSummary: Prisma.DbNull
+            })
+      }
+    });
+
+    return finalStatus;
   }
 
   private async processBatchRunAccounts(batchRunId: string, accounts: BatchAccountSnapshot[]): Promise<void> {
@@ -262,7 +303,9 @@ export class BatchService implements OnModuleInit {
       }
     });
 
-    const accountIdsByCurrency = new Map(ledgerAccounts.map((ledgerAccount) => [ledgerAccount.currency, ledgerAccount.id]));
+    const accountIdsByCurrency = new Map(
+      ledgerAccounts.map((ledgerAccount) => [ledgerAccount.currency, ledgerAccount.id])
+    );
     for (const currency of uniqueCurrencies) {
       if (!accountIdsByCurrency.has(currency)) {
         throw new AppException(
@@ -286,7 +329,7 @@ export class BatchService implements OnModuleInit {
     const journalEntries: Array<Prisma.JournalEntryCreateManyInput> = [];
     const postings: Array<Prisma.PostingCreateManyInput> = [];
     const statementLines: Array<Prisma.AccountStatementProjectionCreateManyInput> = [];
-    const balanceRows: BalanceProjectionUpsertRow[] = [];
+    const balanceDeltaRows: BalanceProjectionDeltaRow[] = [];
 
     for (const account of accounts) {
       if (!account.ledgerAccount) {
@@ -351,15 +394,17 @@ export class BatchService implements OnModuleInit {
         direction: "CREDIT",
         runningBalanceMinor
       });
-      balanceRows.push({
+      balanceDeltaRows.push({
         accountId: account.id,
         currency: account.currency,
-        currentMinor: runningBalanceMinor,
+        deltaMinor: interestMinor,
         journalEntryId
       });
     }
 
     await this.prisma.$transaction(async (tx) => {
+      await lockAccountsForUpdate(tx, accountIds);
+
       await tx.batchRunItem.updateMany({
         where: {
           batchRunId,
@@ -386,7 +431,7 @@ export class BatchService implements OnModuleInit {
         await tx.accountStatementProjection.createMany({
           data: statementLines
         });
-        await this.upsertBalanceProjectionRows(tx, balanceRows);
+        await this.upsertBalanceProjectionRows(tx, balanceDeltaRows);
       }
 
       await tx.batchRunItem.updateMany({
@@ -407,7 +452,7 @@ export class BatchService implements OnModuleInit {
 
   private async upsertBalanceProjectionRows(
     tx: Prisma.TransactionClient,
-    rows: BalanceProjectionUpsertRow[]
+    rows: BalanceProjectionDeltaRow[]
   ): Promise<void> {
     if (rows.length === 0) {
       return;
@@ -418,13 +463,13 @@ export class BatchService implements OnModuleInit {
       VALUES ${Prisma.join(
         rows.map(
           (row) =>
-            Prisma.sql`(${row.accountId}::uuid, ${row.currency}, ${row.currentMinor}::bigint, ${row.journalEntryId}::uuid, NOW())`
+            Prisma.sql`(${row.accountId}::uuid, ${row.currency}, ${row.deltaMinor}::bigint, ${row.journalEntryId}::uuid, NOW())`
         )
       )}
       ON CONFLICT ("accountId")
       DO UPDATE SET
         "currency" = EXCLUDED."currency",
-        "currentMinor" = EXCLUDED."currentMinor",
+        "currentMinor" = "balance_projection"."currentMinor" + EXCLUDED."currentMinor",
         "journalEntryId" = EXCLUDED."journalEntryId",
         "updatedAt" = NOW()
     `);
@@ -446,6 +491,8 @@ export class BatchService implements OnModuleInit {
         if (!batchItem || batchItem.status === "COMPLETED") {
           return;
         }
+
+        await lockAccountsForUpdate(tx, [accountId]);
 
         const account = await tx.account.findUnique({
           where: { id: accountId },

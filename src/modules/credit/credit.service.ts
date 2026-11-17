@@ -6,6 +6,7 @@ import { AppException } from "@/common/errors/app-exception";
 import { hashRequestPayload } from "@/common/idempotency/hash-request";
 import { IdempotencyService } from "@/common/idempotency/idempotency.service";
 import type { RequestContext } from "@/common/http/request-context";
+import { Money } from "@/common/money/money";
 import { PrismaService } from "@/common/prisma/prisma.service";
 import { AuditService } from "@/modules/audit/audit.service";
 import {
@@ -37,7 +38,12 @@ export class CreditService {
     const requestHash = hashRequestPayload(input);
 
     const result = await this.prisma.$transaction(async (tx) => {
-      const idempotency = await this.idempotencyService.begin(tx, "credit-assessment.create", idempotencyKey, requestHash);
+      const idempotency = await this.idempotencyService.begin(
+        tx,
+        "credit-assessment.create",
+        idempotencyKey,
+        requestHash
+      );
 
       if (idempotency.replay) {
         return {
@@ -82,7 +88,10 @@ export class CreditService {
         }
       });
 
-      const balanceValues = customer.accounts.map((account) => account.balanceProjection?.currentMinor ?? 0n);
+      const primaryCurrencyAccounts = this.selectPrimaryCurrencyAccounts(customer.accounts);
+      const balanceValues = primaryCurrencyAccounts.map(
+        (account) => account.balanceProjection?.currentMinor ?? 0n
+      );
       const averageBalanceMinor =
         balanceValues.length > 0
           ? balanceValues.reduce((sum, value) => sum + value, 0n) / BigInt(balanceValues.length)
@@ -182,56 +191,81 @@ export class CreditService {
     return result;
   }
 
-  async reviewAssessment(creditAssessmentId: string, input: ReviewCreditAssessmentRequest & { decision: "APPROVED" | "REJECTED" }, context: RequestContext) {
+  async reviewAssessment(
+    creditAssessmentId: string,
+    input: ReviewCreditAssessmentRequest & { decision: "APPROVED" | "REJECTED" },
+    context: RequestContext
+  ) {
     assertAuthenticated(context);
 
-    const assessment = await this.prisma.creditAssessment.findUnique({
-      where: {
-        id: creditAssessmentId
-      },
-      include: {
-        creditProfileSnapshot: true
+    return this.prisma.$transaction(async (tx) => {
+      const assessment = await tx.creditAssessment.findUnique({
+        where: {
+          id: creditAssessmentId
+        },
+        include: {
+          creditProfileSnapshot: true
+        }
+      });
+
+      if (!assessment) {
+        throw new AppException(404, "credit_assessment_not_found", "Credit assessment was not found.");
       }
-    });
 
-    if (!assessment) {
-      throw new AppException(404, "credit_assessment_not_found", "Credit assessment was not found.");
-    }
-
-    if (assessment.status !== "UNDER_REVIEW") {
-      throw new AppException(
-        409,
-        "credit_assessment_not_reviewable",
-        "Only assessments under review may be approved or rejected."
-      );
-    }
-
-    const updated = await this.prisma.creditAssessment.update({
-      where: {
-        id: creditAssessmentId
-      },
-      data: {
-        status: input.decision,
-        reviewedByActorId: context.actor?.actorId ?? null,
-        reviewedByActorType: (context.actor?.actorType as never) ?? null,
-        reviewDecisionedAt: new Date(),
-        reviewRationale: input.reviewRationale
-      },
-      include: {
-        creditProfileSnapshot: true
+      if (assessment.status !== "UNDER_REVIEW") {
+        throw new AppException(
+          409,
+          "credit_assessment_not_reviewable",
+          "Only assessments under review may be approved or rejected."
+        );
       }
-    });
 
-    await this.auditService.record(context, {
-      actionType: `credit_assessment.${input.decision.toLowerCase()}`,
-      resourceType: "credit_assessment",
-      resourceId: updated.id,
-      metadata: {
-        status: updated.status
+      const transitionResult = await tx.creditAssessment.updateMany({
+        where: {
+          id: creditAssessmentId,
+          status: "UNDER_REVIEW"
+        },
+        data: {
+          status: input.decision,
+          reviewedByActorId: context.actor?.actorId ?? null,
+          reviewedByActorType: (context.actor?.actorType as never) ?? null,
+          reviewDecisionedAt: new Date(),
+          reviewRationale: input.reviewRationale
+        }
+      });
+
+      if (transitionResult.count === 0) {
+        throw new AppException(
+          409,
+          "credit_assessment_not_reviewable",
+          "Only assessments under review may be approved or rejected."
+        );
       }
-    });
 
-    return this.mapAssessment(updated);
+      const updated = await tx.creditAssessment.findUnique({
+        where: {
+          id: creditAssessmentId
+        },
+        include: {
+          creditProfileSnapshot: true
+        }
+      });
+
+      if (!updated) {
+        throw new AppException(404, "credit_assessment_not_found", "Credit assessment was not found.");
+      }
+
+      await this.auditService.recordInTransaction(tx, context, {
+        actionType: `credit_assessment.${input.decision.toLowerCase()}`,
+        resourceType: "credit_assessment",
+        resourceId: updated.id,
+        metadata: {
+          status: updated.status
+        }
+      });
+
+      return this.mapAssessment(updated);
+    });
   }
 
   async getAssessmentById(creditAssessmentId: string, context: RequestContext) {
@@ -250,6 +284,26 @@ export class CreditService {
     assertCustomerOwnsResource(context, assessment.customerId);
 
     return this.mapAssessment(assessment);
+  }
+
+  private selectPrimaryCurrencyAccounts<
+    T extends { currency?: string; balanceProjection: { currentMinor: bigint } | null }
+  >(accounts: T[]): T[] {
+    if (accounts.length <= 1) {
+      return accounts;
+    }
+
+    const vndAccounts = accounts.filter((account) => account.currency?.toUpperCase() === "VND");
+    if (vndAccounts.length > 0) {
+      return vndAccounts;
+    }
+
+    const firstCurrency = accounts[0]?.currency?.toUpperCase();
+    if (!firstCurrency) {
+      return accounts;
+    }
+
+    return accounts.filter((account) => account.currency?.toUpperCase() === firstCurrency);
   }
 
   private mapAssessment(assessment: {
@@ -290,7 +344,7 @@ export class CreditService {
           : null,
       profileSnapshot: {
         paymentHistoryPoints: assessment.creditProfileSnapshot.paymentHistoryPoints,
-        averageBalanceMinor: Number(assessment.creditProfileSnapshot.averageBalanceMinor),
+        averageBalanceMinor: Money.toSafeNumber(assessment.creditProfileSnapshot.averageBalanceMinor),
         transactionFrequency: assessment.creditProfileSnapshot.transactionFrequency,
         snapshotVersion: assessment.creditProfileSnapshot.snapshotVersion
       }
