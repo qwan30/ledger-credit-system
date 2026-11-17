@@ -13,6 +13,7 @@ import { BatchModule } from "@/modules/batch/batch.module";
 import { CreditModule } from "@/modules/credit/credit.module";
 import { HealthModule } from "@/modules/health/health.module";
 import { LedgerModule } from "@/modules/ledger/ledger.module";
+import { MerchantsModule } from "@/modules/merchants/merchants.module";
 import { OpsModule } from "@/modules/ops/ops.module";
 import { TransfersModule } from "@/modules/transfers/transfers.module";
 
@@ -46,7 +47,8 @@ import { TransfersModule } from "@/modules/transfers/transfers.module";
     TransfersModule,
     CreditModule,
     BatchModule,
-    OpsModule
+    OpsModule,
+    MerchantsModule
   ]
 })
 export class AppModule {}

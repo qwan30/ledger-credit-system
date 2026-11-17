@@ -485,3 +485,122 @@ model AccountStatementProjection {
   @@index([accountId, effectiveAt])
   @@map("account_statement_projection")
 }
+
+enum MerchantSector {
+  RETAIL_GOODS
+  FNB_MANUFACTURING
+  SERVICES
+  PROPERTY_LEASING
+}
+
+enum MerchantTxDirection {
+  INFLOW
+  OUTFLOW
+}
+
+enum SwipeTriageCategory {
+  BUSINESS_REVENUE
+  BUSINESS_EXPENSE
+  PERSONAL
+}
+
+enum SwipeItemStatus {
+  PENDING
+  TRIAGED
+}
+
+enum CreditPassportTier {
+  A_PRIME
+  B_GROWTH
+  C_BUILDING
+}
+
+enum MerchantLoanOfferStatus {
+  AVAILABLE
+  ACCEPTED
+}
+
+model MerchantBusinessProfile {
+  id                        String                   @id
+  businessName              String
+  ownerName                 String
+  taxCode                   String                   @unique
+  sector                    MerchantSector
+  linkedBankName            String
+  linkedAccountMasked       String
+  qrCounterCode             String
+  overnightYieldBps         Int                      @default(350)
+  ytdGrossRevenueMinor      BigInt                   @default(0)
+  ytdDeductibleExpenseMinor BigInt                   @default(0)
+  netPocketMinor            BigInt                   @default(0)
+  taxReserveMinor           BigInt                   @default(0)
+  workingCapitalMinor       BigInt                   @default(0)
+  personalMinor             BigInt                   @default(0)
+  accruedYieldMinor         BigInt                   @default(0)
+  personalDataHiddenCount   Int                      @default(0)
+  createdAt                 DateTime                 @default(now())
+  updatedAt                 DateTime                 @updatedAt
+  swipeItems                MerchantSwipeItem[]
+  passportSnapshots         CreditPassportSnapshot[]
+  loanOffers                MerchantLoanOffer[]
+
+  @@map("merchant_business_profile")
+}
+
+model MerchantSwipeItem {
+  id                  String                  @id
+  merchantId          String
+  direction           MerchantTxDirection
+  amountMinor         BigInt
+  counterpartyName    String
+  bankNarrative       String
+  aiSuggestedCategory SwipeTriageCategory
+  aiConfidencePercent Int
+  aiReason            String
+  finalClassification SwipeTriageCategory?
+  status              SwipeItemStatus         @default(PENDING)
+  occurredAt          DateTime
+  triagedAt           DateTime?
+  createdAt           DateTime                @default(now())
+  merchant            MerchantBusinessProfile @relation(fields: [merchantId], references: [id], onDelete: Restrict)
+
+  @@index([merchantId, status])
+  @@map("merchant_swipe_item")
+}
+
+model CreditPassportSnapshot {
+  id                          String                  @id
+  merchantId                  String
+  creditScore                 Int
+  tier                        CreditPassportTier
+  eligibleUnsecuredLimitMinor BigInt
+  cleanQrRatioPercent         Int
+  taxComplianceScore          Int
+  cashflowConsistencyScore    Int
+  personalDataHiddenCount     Int
+  sha256ProofHash             String
+  sandboxBadge                String
+  generatedAt                 DateTime                @default(now())
+  merchant                    MerchantBusinessProfile @relation(fields: [merchantId], references: [id], onDelete: Restrict)
+
+  @@index([merchantId, generatedAt])
+  @@map("credit_passport_snapshot")
+}
+
+model MerchantLoanOffer {
+  id                        String                  @id
+  merchantId                String
+  lenderName                String
+  productName               String
+  maxAmountMinor            BigInt
+  annualInterestRatePercent Float
+  tenorMonths               Int
+  reviewerNote              String?
+  status                    MerchantLoanOfferStatus @default(AVAILABLE)
+  acceptedAt                DateTime?
+  createdAt                 DateTime                @default(now())
+  merchant                  MerchantBusinessProfile @relation(fields: [merchantId], references: [id], onDelete: Restrict)
+
+  @@index([merchantId, status])
+  @@map("merchant_loan_offer")
+}
