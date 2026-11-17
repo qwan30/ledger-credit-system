@@ -1,8 +1,8 @@
 openapi: 3.1.0
 info:
   title: Ledger Credit System API
-  version: 1.0.0
-  description: Frozen wave-1 REST contract for the Java + Next.js migration.
+  version: 1.1.0
+  description: REST contract for So Cai Sach & Ho Chieu Tin Dung (Ledger Credit System, Vietnam 2026 Edition).
 servers:
   - url: /api/v1
 tags:
@@ -14,6 +14,7 @@ tags:
   - name: Batch
   - name: Ops
   - name: Integrations
+  - name: Merchants
 paths:
   /health/live:
     get:
@@ -405,6 +406,183 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/TransferDetailEnvelope"
+  /merchants/demo-state:
+    get:
+      tags: [Merchants]
+      operationId: getMerchantDemoState
+      responses:
+        "200":
+          description: Current household business sub-ledger, tax radar, credit passport, swipe queue, and loan offers.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MerchantDemoStateEnvelope"
+  /merchants/simulate/vietqr:
+    post:
+      tags: [Merchants]
+      operationId: simulateVietQr
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SimulateVietQrRequest"
+      responses:
+        "200":
+          description: VietQR inflow recorded and auto-split across virtual pots.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SimulateVietQrEnvelope"
+        "201":
+          description: VietQR inflow created and auto-split across virtual pots.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SimulateVietQrEnvelope"
+        "400":
+          $ref: "#/components/responses/ErrorResponse"
+        "422":
+          $ref: "#/components/responses/ErrorResponse"
+  /merchants/simulate/bank-tx:
+    post:
+      tags: [Merchants]
+      operationId: simulateBankTx
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SimulateBankTxRequest"
+      responses:
+        "200":
+          description: Open Banking AIS transaction queued for merchant swipe triage.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MerchantDemoStateEnvelope"
+        "201":
+          description: Open Banking AIS transaction created in swipe triage queue.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MerchantDemoStateEnvelope"
+        "400":
+          $ref: "#/components/responses/ErrorResponse"
+        "422":
+          $ref: "#/components/responses/ErrorResponse"
+  /merchants/swipe-triage/{itemId}:
+    post:
+      tags: [Merchants]
+      operationId: swipeTriageMerchantItem
+      parameters:
+        - $ref: "#/components/parameters/SwipeItemId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SwipeTriageRequest"
+      responses:
+        "200":
+          description: Swipe queue item classified and applied to sub-ledger.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MerchantDemoStateEnvelope"
+        "201":
+          description: Swipe queue item classified and applied to sub-ledger.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MerchantDemoStateEnvelope"
+        "404":
+          $ref: "#/components/responses/ErrorResponse"
+        "422":
+          $ref: "#/components/responses/ErrorResponse"
+  /merchants/close-day:
+    post:
+      tags: [Merchants]
+      operationId: closeMerchantDay
+      responses:
+        "200":
+          description: End-of-day overnight yield accrued and SHA-256 Credit Passport refreshed.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CloseDayEnvelope"
+  /merchants/sector:
+    post:
+      tags: [Merchants]
+      operationId: updateMerchantSector
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateMerchantSectorRequest"
+      responses:
+        "200":
+          description: Merchant Decree 141/2026 tax sector updated and tax comparison recalculated.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MerchantDemoStateEnvelope"
+        "422":
+          $ref: "#/components/responses/ErrorResponse"
+  /merchants/loan-offers:
+    post:
+      tags: [Merchants]
+      operationId: createMerchantLoanOffer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateLoanOfferRequest"
+      responses:
+        "201":
+          description: Unsecured bank loan offer published to merchant marketplace.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MerchantDemoStateEnvelope"
+        "200":
+          description: Unsecured bank loan offer recorded.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MerchantDemoStateEnvelope"
+        "422":
+          $ref: "#/components/responses/ErrorResponse"
+  /merchants/loan-offers/{offerId}/accept:
+    post:
+      tags: [Merchants]
+      operationId: acceptMerchantLoanOffer
+      parameters:
+        - $ref: "#/components/parameters/LoanOfferId"
+      responses:
+        "200":
+          description: Loan offer accepted and disbursed into working capital pot.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MerchantDemoStateEnvelope"
+        "404":
+          $ref: "#/components/responses/ErrorResponse"
+        "409":
+          $ref: "#/components/responses/ErrorResponse"
+  /merchants/reset-demo:
+    post:
+      tags: [Merchants]
+      operationId: resetMerchantDemo
+      responses:
+        "200":
+          description: Demo scenario reset to initial seeded state.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MerchantDemoStateEnvelope"
 components:
   parameters:
     AccountId:
@@ -435,6 +613,20 @@ components:
       schema:
         type: string
         format: uuid
+    SwipeItemId:
+      in: path
+      name: itemId
+      required: true
+      schema:
+        type: string
+        minLength: 1
+    LoanOfferId:
+      in: path
+      name: offerId
+      required: true
+      schema:
+        type: string
+        minLength: 1
     IdempotencyKey:
       in: header
       name: Idempotency-Key
@@ -876,3 +1068,432 @@ components:
               format: uuid
           required: [accepted, transferRequestId]
       required: [data]
+    VndMinorString:
+      type: string
+      pattern: '^-?\d+$'
+      description: Lossless integer VND amount serialized as a base-10 string.
+    MerchantSector:
+      type: string
+      enum:
+        - RETAIL_GOODS
+        - FNB_MANUFACTURING
+        - SERVICES
+        - PROPERTY_LEASING
+    MerchantTxDirection:
+      type: string
+      enum:
+        - INFLOW
+        - OUTFLOW
+    SwipeClassification:
+      type: string
+      enum:
+        - BUSINESS_REVENUE
+        - BUSINESS_EXPENSE
+        - PERSONAL
+    MerchantLedgerCategory:
+      type: string
+      enum:
+        - BUSINESS_REVENUE
+        - BUSINESS_EXPENSE
+        - PERSONAL
+        - LOAN_DISBURSEMENT
+        - OVERNIGHT_YIELD
+    TaxThresholdStatus:
+      type: string
+      enum:
+        - EXEMPT_UNDER_1B
+        - APPROACHING_1B
+        - TAXABLE_OVER_1B
+    TaxCalculationMethod:
+      type: string
+      enum:
+        - EXEMPT
+        - REVENUE_RATIO
+        - NET_INCOME_DEDUCTION
+    CreditPassportTier:
+      type: string
+      enum:
+        - A_PRIME
+        - B_GROWTH
+        - C_BUILDING
+    LoanOfferStatus:
+      type: string
+      enum:
+        - AVAILABLE
+        - ACCEPTED
+    MerchantProfile:
+      type: object
+      properties:
+        id:
+          type: string
+        businessName:
+          type: string
+        ownerName:
+          type: string
+        taxCode:
+          type: string
+        sector:
+          $ref: "#/components/schemas/MerchantSector"
+        linkedBankName:
+          type: string
+        linkedAccountMasked:
+          type: string
+        qrCounterCode:
+          type: string
+        overnightYieldBps:
+          type: integer
+          minimum: 0
+      required:
+        - id
+        - businessName
+        - ownerName
+        - taxCode
+        - sector
+        - linkedBankName
+        - linkedAccountMasked
+        - qrCounterCode
+        - overnightYieldBps
+    MerchantVirtualPots:
+      type: object
+      properties:
+        netPocketMinor:
+          $ref: "#/components/schemas/VndMinorString"
+        taxReserveMinor:
+          $ref: "#/components/schemas/VndMinorString"
+        workingCapitalMinor:
+          $ref: "#/components/schemas/VndMinorString"
+        personalMinor:
+          $ref: "#/components/schemas/VndMinorString"
+        accruedYieldMinor:
+          $ref: "#/components/schemas/VndMinorString"
+      required:
+        - netPocketMinor
+        - taxReserveMinor
+        - workingCapitalMinor
+        - personalMinor
+        - accruedYieldMinor
+    Decree141TaxSummary:
+      type: object
+      properties:
+        status:
+          $ref: "#/components/schemas/TaxThresholdStatus"
+        thresholdMinor:
+          $ref: "#/components/schemas/VndMinorString"
+        ytdGrossRevenueMinor:
+          $ref: "#/components/schemas/VndMinorString"
+        ytdDeductibleExpenseMinor:
+          $ref: "#/components/schemas/VndMinorString"
+        vatRateBps:
+          type: integer
+          minimum: 0
+        pitRateBps:
+          type: integer
+          minimum: 0
+        method1RevenueRatioTaxMinor:
+          $ref: "#/components/schemas/VndMinorString"
+        method2NetIncomeTaxMinor:
+          $ref: "#/components/schemas/VndMinorString"
+        recommendedMethod:
+          $ref: "#/components/schemas/TaxCalculationMethod"
+        legalTaxSavedMinor:
+          $ref: "#/components/schemas/VndMinorString"
+      required:
+        - status
+        - thresholdMinor
+        - ytdGrossRevenueMinor
+        - ytdDeductibleExpenseMinor
+        - vatRateBps
+        - pitRateBps
+        - method1RevenueRatioTaxMinor
+        - method2NetIncomeTaxMinor
+        - recommendedMethod
+        - legalTaxSavedMinor
+    CreditPassportSummary:
+      type: object
+      properties:
+        creditScore:
+          type: integer
+          minimum: 300
+          maximum: 850
+        tier:
+          $ref: "#/components/schemas/CreditPassportTier"
+        eligibleUnsecuredLimitMinor:
+          $ref: "#/components/schemas/VndMinorString"
+        cleanQrRatioPercent:
+          type: number
+          minimum: 0
+          maximum: 100
+        taxComplianceScore:
+          type: number
+          minimum: 0
+          maximum: 100
+        cashflowConsistencyScore:
+          type: number
+          minimum: 0
+          maximum: 100
+        personalDataHiddenCount:
+          type: integer
+          minimum: 0
+        sha256ProofHash:
+          type: string
+          pattern: '^[a-f0-9]{64}$'
+        sandboxBadge:
+          type: string
+        generatedAt:
+          type: string
+          format: date-time
+      required:
+        - creditScore
+        - tier
+        - eligibleUnsecuredLimitMinor
+        - cleanQrRatioPercent
+        - taxComplianceScore
+        - cashflowConsistencyScore
+        - personalDataHiddenCount
+        - sha256ProofHash
+        - sandboxBadge
+        - generatedAt
+    MerchantSwipeItem:
+      type: object
+      properties:
+        id:
+          type: string
+        direction:
+          $ref: "#/components/schemas/MerchantTxDirection"
+        amountMinor:
+          $ref: "#/components/schemas/VndMinorString"
+        counterpartyName:
+          type: string
+        bankNarrative:
+          type: string
+        occurredAt:
+          type: string
+          format: date-time
+        aiSuggestedCategory:
+          $ref: "#/components/schemas/SwipeClassification"
+        aiConfidencePercent:
+          type: integer
+          minimum: 0
+          maximum: 100
+        aiReason:
+          type: string
+      required:
+        - id
+        - direction
+        - amountMinor
+        - counterpartyName
+        - bankNarrative
+        - occurredAt
+        - aiSuggestedCategory
+        - aiConfidencePercent
+        - aiReason
+    MerchantLedgerItem:
+      type: object
+      properties:
+        id:
+          type: string
+        direction:
+          $ref: "#/components/schemas/MerchantTxDirection"
+        amountMinor:
+          $ref: "#/components/schemas/VndMinorString"
+        category:
+          $ref: "#/components/schemas/MerchantLedgerCategory"
+        label:
+          type: string
+        note:
+          type: string
+          nullable: true
+        taxReservedMinor:
+          $ref: "#/components/schemas/VndMinorString"
+        occurredAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - direction
+        - amountMinor
+        - category
+        - label
+        - occurredAt
+    MerchantLoanOffer:
+      type: object
+      properties:
+        id:
+          type: string
+        lenderName:
+          type: string
+        productName:
+          type: string
+        maxAmountMinor:
+          $ref: "#/components/schemas/VndMinorString"
+        annualInterestRatePercent:
+          type: number
+          minimum: 0
+        tenorMonths:
+          type: integer
+          minimum: 1
+        reviewerNote:
+          type: string
+          nullable: true
+        status:
+          $ref: "#/components/schemas/LoanOfferStatus"
+      required:
+        - id
+        - lenderName
+        - productName
+        - maxAmountMinor
+        - annualInterestRatePercent
+        - tenorMonths
+        - status
+    MerchantDemoState:
+      type: object
+      properties:
+        merchant:
+          $ref: "#/components/schemas/MerchantProfile"
+        pots:
+          $ref: "#/components/schemas/MerchantVirtualPots"
+        tax:
+          $ref: "#/components/schemas/Decree141TaxSummary"
+        creditPassport:
+          $ref: "#/components/schemas/CreditPassportSummary"
+        swipeQueue:
+          type: array
+          items:
+            $ref: "#/components/schemas/MerchantSwipeItem"
+        recentLedger:
+          type: array
+          items:
+            $ref: "#/components/schemas/MerchantLedgerItem"
+        loanOffers:
+          type: array
+          items:
+            $ref: "#/components/schemas/MerchantLoanOffer"
+      required:
+        - merchant
+        - pots
+        - tax
+        - creditPassport
+        - swipeQueue
+        - recentLedger
+        - loanOffers
+    MerchantDemoStateEnvelope:
+      type: object
+      properties:
+        data:
+          $ref: "#/components/schemas/MerchantDemoState"
+      required: [data]
+    SimulateVietQrRequest:
+      type: object
+      properties:
+        amountMinor:
+          $ref: "#/components/schemas/VndMinorString"
+        itemLabel:
+          type: string
+        note:
+          type: string
+      required: [amountMinor]
+    VietQrNotification:
+      type: object
+      properties:
+        headline:
+          type: string
+        netPocketMinor:
+          $ref: "#/components/schemas/VndMinorString"
+        taxReservedMinor:
+          $ref: "#/components/schemas/VndMinorString"
+        scoreDelta:
+          type: number
+      required:
+        - headline
+        - netPocketMinor
+        - taxReservedMinor
+        - scoreDelta
+    SimulateVietQrEnvelope:
+      type: object
+      properties:
+        data:
+          $ref: "#/components/schemas/MerchantDemoState"
+        notification:
+          $ref: "#/components/schemas/VietQrNotification"
+      required:
+        - data
+        - notification
+    SimulateBankTxRequest:
+      type: object
+      properties:
+        direction:
+          $ref: "#/components/schemas/MerchantTxDirection"
+        amountMinor:
+          $ref: "#/components/schemas/VndMinorString"
+        counterpartyName:
+          type: string
+        bankNarrative:
+          type: string
+        aiSuggestedCategory:
+          $ref: "#/components/schemas/SwipeClassification"
+      required:
+        - direction
+        - amountMinor
+        - counterpartyName
+        - bankNarrative
+    SwipeTriageRequest:
+      type: object
+      properties:
+        classification:
+          $ref: "#/components/schemas/SwipeClassification"
+      required: [classification]
+    CloseDaySummary:
+      type: object
+      properties:
+        yieldEarnedMinor:
+          $ref: "#/components/schemas/VndMinorString"
+        newCreditScore:
+          type: integer
+          minimum: 300
+          maximum: 850
+        newPassportHash:
+          type: string
+          pattern: '^[a-f0-9]{64}$'
+      required:
+        - yieldEarnedMinor
+        - newCreditScore
+        - newPassportHash
+    CloseDayEnvelope:
+      type: object
+      properties:
+        data:
+          $ref: "#/components/schemas/MerchantDemoState"
+        closeSummary:
+          $ref: "#/components/schemas/CloseDaySummary"
+      required:
+        - data
+        - closeSummary
+    UpdateMerchantSectorRequest:
+      type: object
+      properties:
+        sector:
+          $ref: "#/components/schemas/MerchantSector"
+      required: [sector]
+    CreateLoanOfferRequest:
+      type: object
+      properties:
+        lenderName:
+          type: string
+        productName:
+          type: string
+        maxAmountMinor:
+          $ref: "#/components/schemas/VndMinorString"
+        annualInterestRatePercent:
+          type: number
+          minimum: 0
+        tenorMonths:
+          type: integer
+          minimum: 1
+        reviewerNote:
+          type: string
+      required:
+        - lenderName
+        - productName
+        - maxAmountMinor
+        - annualInterestRatePercent
+        - tenorMonths

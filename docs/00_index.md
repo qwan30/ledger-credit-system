@@ -1,8 +1,16 @@
-# Documentation Index Compatibility Entry
+# Documentation Index Entry
 
-The canonical documentation index has moved to [`docs/README.md`](README.md).
+Flagship product and architecture overview: [`00-overview/so-cai-sach-2026.md`](00-overview/so-cai-sach-2026.md) (**Sổ Cái Sạch & Hộ Chiếu Tín Dụng: Vietnam 2026 Edition**).
 
-Use this file only as a compatibility entry for older references. The new documentation set follows the numbered reference hierarchy:
+Full numbered documentation index: [`README.md`](README.md).
+
+## Primary Entry Points
+
+- [`00-overview/so-cai-sach-2026.md`](00-overview/so-cai-sach-2026.md): Non-custodial Open Banking (Circular 64/2024/TT-NHNN), Dynamic VietQR, Decree 141/2026/ND-CP 1B VND tax optimizer, and NHNN Sandbox (Decree 94/2025 & 382/2026) SHA-256 Credit Passport + Multi-Bank Lending Marketplace.
+- [`00-overview/project-foundation.md`](00-overview/project-foundation.md): Core double-entry ledger, idempotent transfer orchestration, credit assessment, batch close, and repository baseline.
+- [`../packages/api-contracts/openapi/openapi.yaml`](../packages/api-contracts/openapi/openapi.yaml): OpenAPI 3.1 REST contract across core v1 and `/api/v1/merchants` endpoints.
+
+## Numbered Hierarchy
 
 - `00-overview`
 - `01-business`
@@ -20,4 +28,4 @@ Use this file only as a compatibility entry for older references. The new docume
 - `reference`
 - `archive`
 
-Source truth rule: if documentation and source code disagree, rerun GitNexus and update the documentation from current source.
+Source truth rule: when documentation and source code disagree, repository source code takes precedence.
