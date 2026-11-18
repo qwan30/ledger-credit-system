@@ -46,7 +46,12 @@ export function TingTingBanner({
             <strong className="font-bold text-amber-300">
               {formatVnd(notification.taxReservedMinor)}
             </strong>{" "}
-            | Điểm tín dụng tăng (+{notification.scoreDelta})
+            |{" "}
+            {notification.scoreDelta > 0
+              ? `Điểm tín dụng tăng (+${notification.scoreDelta})`
+              : notification.scoreDelta < 0
+                ? `Điểm tín dụng điều chỉnh (${notification.scoreDelta})`
+                : "Điểm tín dụng giữ ổn định (0)"}
           </p>
         </div>
         <button

@@ -136,9 +136,8 @@ export function TaxRadarCard({ tax }: TaxRadarCardProps) {
             {formatVnd(tax.method1RevenueRatioTaxMinor)}
           </p>
           <p className="mt-1 text-xs leading-5 text-slate-600">
-            GTGT {(tax.vatRateBps / 100).toFixed(1)}% + TNCN{" "}
-            {(tax.pitRateBps / 100).toFixed(1)}% tính trên phần doanh thu vượt
-            1.000.000.000 ₫.
+            GTGT {(tax.vatRateBps / 100).toFixed(1)}% trên tổng doanh thu + TNCN{" "}
+            {(tax.pitRateBps / 100).toFixed(1)}% trên phần vượt 1.000.000.000 ₫.
           </p>
         </div>
 
