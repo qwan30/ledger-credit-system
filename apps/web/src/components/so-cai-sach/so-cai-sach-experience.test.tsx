@@ -8,6 +8,7 @@ import {
 
 describe("SoCaiSachExperience 3-in-1 cockpit", () => {
   beforeEach(() => {
+    document.documentElement.dataset.theme = "light";
     handleFallbackMerchantRequest("POST", ["reset-demo"]);
 
     vi.stubGlobal(
@@ -39,7 +40,7 @@ describe("SoCaiSachExperience 3-in-1 cockpit", () => {
     vi.unstubAllGlobals();
   });
 
-  it("renders Merchant Cockpit, Decree 141/2026 Tax Radar, Swipe Queue, Credit Passport, and Simulator Dock", () => {
+  it("renders Merchant Cockpit, Decree 141/2026 Tax Radar, Swipe Queue, Credit Passport, Simulator Dock, and Theme Toggle", () => {
     const store = createFallbackMerchantStore();
     render(
       <SoCaiSachExperience
@@ -71,9 +72,14 @@ describe("SoCaiSachExperience 3-in-1 cockpit", () => {
     expect(screen.getByText("VPBank SME")).toBeInTheDocument();
     expect(
       screen.getByRole("button", {
-        name: /🍜 Khách quét VietQR: 2 tô phở \(\+130\.000 ₫\)/i,
+        name: /Khách quét VietQR: 2 tô phở/i,
       }),
     ).toBeInTheDocument();
+
+    fireEvent.click(
+      screen.getByRole("button", { name: /Chuyển sang giao diện tối/i }),
+    );
+    expect(document.documentElement.dataset.theme).toBe("dark");
   });
 
   it("triggers Ting-ting! banner on VietQR scan and activates Decree 141/2026 savings on crossing 1B VND", async () => {
@@ -87,7 +93,7 @@ describe("SoCaiSachExperience 3-in-1 cockpit", () => {
 
     fireEvent.click(
       screen.getByRole("button", {
-        name: /🍜 Khách quét VietQR: 2 tô phở \(\+130\.000 ₫\)/i,
+        name: /Khách quét VietQR: 2 tô phở/i,
       }),
     );
 
@@ -99,7 +105,7 @@ describe("SoCaiSachExperience 3-in-1 cockpit", () => {
 
     fireEvent.click(
       screen.getByRole("button", {
-        name: /🎉 Đơn tiệc công ty \(\+22\.000\.000 ₫ — Vượt mốc 1 tỷ!\)/i,
+        name: /Đơn tiệc công ty \(Vượt mốc 1 tỷ\)/i,
       }),
     );
 
@@ -123,7 +129,7 @@ describe("SoCaiSachExperience 3-in-1 cockpit", () => {
     expect(screen.getByText("Trung tâm Anh ngữ ILA")).toBeInTheDocument();
 
     const personalButtons = screen.getAllByRole("button", {
-      name: /⬅ Cá nhân \(Ẩn đời tư\)/i,
+      name: /Cá nhân \(Ẩn đời tư\)/i,
     });
     fireEvent.click(personalButtons[1]);
 
@@ -155,7 +161,7 @@ describe("SoCaiSachExperience 3-in-1 cockpit", () => {
 
     await waitFor(() => {
       expect(
-        screen.getByText(/✓ Đã giải ngân vào Vốn xoay vòng/i),
+        screen.getByText(/Đã giải ngân vào Vốn xoay vòng/i),
       ).toBeInTheDocument();
       expect(screen.getByText("195.000.000 ₫")).toBeInTheDocument();
     });

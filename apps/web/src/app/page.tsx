@@ -7,8 +7,8 @@ export default async function HomePage() {
   const { state, source } = await loadInitialMerchantDemo();
 
   return (
-    <main className="grid-sheen min-h-screen">
-      <div className="mx-auto max-w-[1440px] px-4 py-6 sm:px-6 lg:px-8">
+    <main className="min-h-dvh bg-page text-ink">
+      <div className="mx-auto max-w-[1440px] px-4 py-4 sm:px-6 lg:px-8 min-[112.5rem]:max-w-[1640px]">
         <SoCaiSachExperience initialSource={source} initialState={state} />
       </div>
     </main>

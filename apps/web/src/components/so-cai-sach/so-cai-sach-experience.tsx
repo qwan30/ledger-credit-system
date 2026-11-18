@@ -39,6 +39,7 @@ export function SoCaiSachExperience({
   const [demoState, setDemoState] = useState<MerchantDemoState>(initialState);
   const [source, setSource] = useState<EngineSource>(initialSource);
   const [viewMode, setViewMode] = useState<CockpitViewMode>("ALL");
+  const [theme, setTheme] = useState<"light" | "dark">("light");
   const [notification, setNotification] = useState<VietQrNotification | null>(
     null,
   );
@@ -49,6 +50,14 @@ export function SoCaiSachExperience({
     useState<SimulatorActionId | null>(null);
   const [isMutating, setIsMutating] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+
+  function handleToggleTheme() {
+    const nextTheme = theme === "light" ? "dark" : "light";
+    setTheme(nextTheme);
+    if (typeof document !== "undefined") {
+      document.documentElement.dataset.theme = nextTheme;
+    }
+  }
 
   async function callMerchantBff(
     path: string,
@@ -170,7 +179,9 @@ export function SoCaiSachExperience({
       });
     } catch (error) {
       setErrorMessage(
-        error instanceof Error ? error.message : "Không thể phân loại giao dịch",
+        error instanceof Error
+          ? error.message
+          : "Không thể phân loại giao dịch",
       );
     } finally {
       setIsMutating(false);
@@ -218,14 +229,16 @@ export function SoCaiSachExperience({
   const showLenderPortal = viewMode === "ALL" || viewMode === "LENDER";
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-4">
       <MerchantHeader
         compactShell={compactShell}
         isPending={isMutating}
         merchant={demoState.merchant}
         onSectorChange={handleSectorChange}
+        onToggleTheme={handleToggleTheme}
         onViewModeChange={setViewMode}
         source={source}
+        theme={theme}
         viewMode={viewMode}
       />
 
@@ -238,10 +251,14 @@ export function SoCaiSachExperience({
         }}
       />
 
-      <div className="flex flex-col gap-6 xl:flex-row xl:items-start">
-        <div className="min-w-0 flex-1 space-y-6">
+      <div className="flex flex-col gap-5 xl:flex-row xl:items-start">
+        <div
+          aria-labelledby={`cockpit-tab-${viewMode.toLowerCase()}`}
+          className="min-w-0 flex-1 space-y-5"
+          role="tabpanel"
+        >
           {showMerchantCockpit && (
-            <div className="space-y-6">
+            <div className="space-y-5">
               <VirtualPotsGrid
                 overnightYieldBps={demoState.merchant.overnightYieldBps}
                 pots={demoState.pots}
@@ -267,7 +284,7 @@ export function SoCaiSachExperience({
           )}
         </div>
 
-        <div className="w-full xl:w-[370px] xl:shrink-0">
+        <div className="w-full xl:w-[348px] xl:shrink-0">
           <SimulatorDock
             activeAction={activeSimulatorAction}
             errorMessage={errorMessage}

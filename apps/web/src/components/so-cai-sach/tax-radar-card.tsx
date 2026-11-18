@@ -1,3 +1,4 @@
+import { CheckBadgeIcon, InvoiceContractIcon } from "@/components/so-cai-sach/icons";
 import {
   computeThresholdPercent,
   formatVnd,
@@ -12,22 +13,22 @@ interface TaxRadarCardProps {
 
 const STATUS_META: Record<
   MerchantTaxState["status"],
-  { label: string; badgeClass: string; barClass: string }
+  { label: string; chipClass: string; fillClass: string }
 > = {
   EXEMPT_UNDER_1B: {
-    label: "Miễn thuế dưới mốc 1 tỷ/năm",
-    badgeClass: "bg-emerald-100 text-emerald-900 border-emerald-300",
-    barClass: "bg-emerald-600",
+    label: "Dưới ngưỡng 1 tỷ · Miễn thuế",
+    chipClass: "bg-money/10 text-money",
+    fillClass: "bg-money",
   },
   APPROACHING_1B: {
-    label: "Sát ngưỡng 1 tỷ/năm — Cảnh báo chuẩn bị chứng từ",
-    badgeClass: "bg-amber-100 text-amber-950 border-amber-300",
-    barClass: "bg-amber-500",
+    label: "Sát ngưỡng 1 tỷ · Chuẩn bị chứng từ",
+    chipClass: "bg-warn/12 text-warn",
+    fillClass: "bg-warn",
   },
   TAXABLE_OVER_1B: {
-    label: "Đã vượt mốc 1 tỷ — Kích hoạt tối ưu thuế NĐ 141/2026",
-    badgeClass: "bg-rose-100 text-rose-950 border-rose-300",
-    barClass: "bg-emerald-700",
+    label: "Vượt mốc 1 tỷ · Đang tối ưu NĐ 141",
+    chipClass: "bg-accent/12 text-accent",
+    fillClass: "bg-accent",
   },
 };
 
@@ -36,7 +37,7 @@ export function TaxRadarCard({ tax }: TaxRadarCardProps) {
     tax.ytdGrossRevenueMinor,
     tax.thresholdMinor,
   );
-  const clampedWidth = Math.min(100, Math.max(2, progressPercent));
+  const scaleRatio = Math.min(1, Math.max(0.02, progressPercent / 100));
   const meta = STATUS_META[tax.status];
 
   const grossBig = parseMinorBigInt(tax.ytdGrossRevenueMinor);
@@ -44,7 +45,8 @@ export function TaxRadarCard({ tax }: TaxRadarCardProps) {
   const zeroBig = BigInt(0);
   const remainingUnder1B =
     thresholdBig > grossBig ? thresholdBig - grossBig : zeroBig;
-  const excessOver1B = grossBig > thresholdBig ? grossBig - thresholdBig : zeroBig;
+  const excessOver1B =
+    grossBig > thresholdBig ? grossBig - thresholdBig : zeroBig;
 
   const isMethod1Optimal = tax.recommendedMethod === "REVENUE_RATIO";
   const isMethod2Optimal = tax.recommendedMethod === "NET_INCOME_DEDUCTION";
@@ -52,60 +54,76 @@ export function TaxRadarCard({ tax }: TaxRadarCardProps) {
   return (
     <section
       aria-label="Radar Ngưỡng 1 Tỷ và Máy So Sánh Thuế Nghị Định 141/2026"
-      className="rounded-3xl border border-slate-200 bg-white p-5 shadow-xs sm:p-6"
+      className="panel-surface rounded-2xl p-5"
     >
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <p className="font-mono text-xs font-semibold tracking-wider text-emerald-800 uppercase">
-            Nghị định 141/2026/NĐ-CP • Tối ưu thuế hộ kinh doanh
-          </p>
-          <h2 className="mt-1 text-lg font-bold text-slate-950">
+        <div className="space-y-0.5">
+          <div className="flex items-center gap-2 text-xs text-muted">
+            <InvoiceContractIcon className="size-3.5 text-ink-2" />
+            <span>Nghị định 141/2026/NĐ-CP · So sánh nghĩa vụ thuế hợp pháp</span>
+          </div>
+          <h2 className="text-base font-semibold text-balance text-ink">
             Radar Ngưỡng 1 Tỷ/Năm &amp; Máy So Sánh Thuế Kép
           </h2>
         </div>
+
         <span
           className={cn(
-            "rounded-full border px-3 py-1 text-xs font-semibold",
-            meta.badgeClass,
+            "inline-flex items-center rounded-full px-2.5 py-1 text-xs font-medium",
+            meta.chipClass,
           )}
         >
           {meta.label}
         </span>
       </div>
 
-      <div className="mt-4 space-y-2 rounded-2xl border border-slate-100 bg-slate-50 p-4">
-        <div className="flex flex-wrap items-baseline justify-between gap-2 text-sm">
-          <span className="font-medium text-slate-700">
-            Doanh thu lũy kế năm 2026:
+      <div className="mt-4 rounded-xl bg-soft/60 p-4">
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <span className="text-xs font-medium text-ink-2">
+            Doanh thu lũy kế năm 2026
           </span>
-          <span className="tabular-nums font-mono text-base font-bold text-slate-950">
-            {formatVnd(tax.ytdGrossRevenueMinor)} /{" "}
-            {formatVnd(tax.thresholdMinor)} ({progressPercent.toFixed(2)}%)
-          </span>
+          <div className="tabular-nums flex items-baseline gap-2 font-mono">
+            <span className="text-base font-semibold text-ink">
+              {formatVnd(tax.ytdGrossRevenueMinor)}
+            </span>
+            <span className="text-xs text-muted">
+              / {formatVnd(tax.thresholdMinor)} ({progressPercent.toFixed(1)}%)
+            </span>
+          </div>
         </div>
 
-        <div
-          aria-label="Tiến độ doanh thu so với ngưỡng 1 tỷ đồng"
-          aria-valuemax={100}
-          aria-valuemin={0}
-          aria-valuenow={Math.round(Math.min(100, progressPercent))}
-          className="h-3.5 w-full overflow-hidden rounded-full bg-slate-200"
-          role="progressbar"
-        >
+        <div className="relative mt-3">
           <div
-            className={cn("h-full rounded-full transition-[width] duration-300", meta.barClass)}
-            style={{ width: `${clampedWidth}%` }}
+            aria-label="Tiến độ doanh thu so với ngưỡng 1 tỷ đồng"
+            aria-valuemax={100}
+            aria-valuemin={0}
+            aria-valuenow={Math.round(Math.min(100, progressPercent))}
+            className="h-2.5 w-full overflow-clip rounded-full bg-line-strong/45"
+            role="progressbar"
+          >
+            <div
+              className={cn(
+                "h-full w-full origin-left rounded-full transition-transform duration-200 ease-out",
+                meta.fillClass,
+              )}
+              style={{ transform: `scaleX(${scaleRatio})` }}
+            />
+          </div>
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute -top-1 left-[85%] h-4.5 w-px bg-ink/35"
+            title="Mốc cảnh báo 850.000.000 ₫"
           />
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-xs text-slate-600">
+        <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 text-xs text-muted">
           <span className="tabular-nums">
-            Chi phí KD hợp lý đã lưu sổ:{" "}
-            <strong className="font-semibold text-slate-900">
+            Chi phí KD hợp lệ đã lưu sổ:{" "}
+            <strong className="font-mono font-medium text-ink-2">
               {formatVnd(tax.ytdDeductibleExpenseMinor)}
             </strong>
           </span>
-          <span className="tabular-nums">
+          <span className="tabular-nums font-mono text-ink-2">
             {excessOver1B > zeroBig
               ? `Phần vượt ngưỡng 1 tỷ: +${formatVnd(excessOver1B)}`
               : `Còn cách mốc 1 tỷ: ${formatVnd(remainingUnder1B)}`}
@@ -116,26 +134,29 @@ export function TaxRadarCard({ tax }: TaxRadarCardProps) {
       <div className="mt-4 grid gap-3 md:grid-cols-2">
         <div
           className={cn(
-            "rounded-2xl border p-4",
+            "flex flex-col justify-between rounded-xl border p-4",
             isMethod1Optimal
-              ? "border-emerald-600 bg-emerald-50/70 ring-1 ring-emerald-600"
-              : "border-slate-200 bg-white",
+              ? "border-money/35 bg-money/[.05]"
+              : "border-line bg-card",
           )}
         >
-          <div className="flex items-center justify-between gap-2">
-            <h3 className="text-sm font-bold text-slate-900">
-              Cách 1 (% Doanh thu vượt 1 tỷ)
-            </h3>
-            {isMethod1Optimal && (
-              <span className="rounded-md bg-emerald-700 px-2 py-0.5 font-mono text-[11px] font-bold text-white">
-                TỐI ƯU NHẤT
-              </span>
-            )}
+          <div>
+            <div className="flex items-center justify-between gap-2">
+              <h3 className="text-xs font-medium text-ink-2">
+                Cách 1 · Tỷ lệ doanh thu vượt ngưỡng
+              </h3>
+              {isMethod1Optimal && (
+                <span className="inline-flex items-center gap-1 rounded-md bg-money/12 px-2 py-0.5 font-mono text-[11px] font-medium text-money">
+                  <CheckBadgeIcon className="size-3" />
+                  Tối ưu nhất
+                </span>
+              )}
+            </div>
+            <p className="tabular-nums mt-2 font-mono text-2xl font-semibold text-ink">
+              {formatVnd(tax.method1RevenueRatioTaxMinor)}
+            </p>
           </div>
-          <p className="tabular-nums mt-2 text-2xl font-bold text-slate-950">
-            {formatVnd(tax.method1RevenueRatioTaxMinor)}
-          </p>
-          <p className="mt-1 text-xs leading-5 text-slate-600">
+          <p className="mt-2 text-xs text-pretty text-muted">
             GTGT {(tax.vatRateBps / 100).toFixed(1)}% trên tổng doanh thu + TNCN{" "}
             {(tax.pitRateBps / 100).toFixed(1)}% trên phần vượt 1.000.000.000 ₫.
           </p>
@@ -143,57 +164,53 @@ export function TaxRadarCard({ tax }: TaxRadarCardProps) {
 
         <div
           className={cn(
-            "rounded-2xl border p-4",
+            "flex flex-col justify-between rounded-xl border p-4",
             isMethod2Optimal
-              ? "border-emerald-600 bg-emerald-50/70 ring-1 ring-emerald-600"
-              : "border-slate-200 bg-white",
+              ? "border-money/35 bg-money/[.05]"
+              : "border-line bg-card",
           )}
         >
-          <div className="flex items-center justify-between gap-2">
-            <h3 className="text-sm font-bold text-slate-900">
-              Cách 2 (Doanh thu trừ Chi phí hợp lý)
-            </h3>
-            {isMethod2Optimal && (
-              <span className="rounded-md bg-emerald-700 px-2 py-0.5 font-mono text-[11px] font-bold text-white">
-                TỐI ƯU NHẤT
-              </span>
-            )}
+          <div>
+            <div className="flex items-center justify-between gap-2">
+              <h3 className="text-xs font-medium text-ink-2">
+                Cách 2 · Doanh thu trừ Chi phí hợp lý
+              </h3>
+              {isMethod2Optimal && (
+                <span className="inline-flex items-center gap-1 rounded-md bg-money/12 px-2 py-0.5 font-mono text-[11px] font-medium text-money">
+                  <CheckBadgeIcon className="size-3" />
+                  Tối ưu nhất
+                </span>
+              )}
+            </div>
+            <p className="tabular-nums mt-2 font-mono text-2xl font-semibold text-ink">
+              {formatVnd(tax.method2NetIncomeTaxMinor)}
+            </p>
           </div>
-          <p className="tabular-nums mt-2 text-2xl font-bold text-slate-950">
-            {formatVnd(tax.method2NetIncomeTaxMinor)}
-          </p>
-          <p className="mt-1 text-xs leading-5 text-slate-600">
-            GTGT {(tax.vatRateBps / 100).toFixed(1)}% + 15% trên thu nhập ròng
-            sau khi khấu trừ chứng từ chi phí hợp lệ.
+          <p className="mt-2 text-xs text-pretty text-muted">
+            GTGT {(tax.vatRateBps / 100).toFixed(1)}% trên tổng doanh thu + TNCN
+            15% trên thu nhập ròng sau khấu trừ chi phí.
           </p>
         </div>
       </div>
 
-      <div
-        className={cn(
-          "mt-4 flex flex-wrap items-center justify-between gap-2 rounded-2xl border px-4 py-3 text-sm",
-          tax.status === "TAXABLE_OVER_1B"
-            ? "border-emerald-300 bg-emerald-950 text-emerald-50"
-            : "border-amber-200 bg-amber-50 text-amber-950",
-        )}
-      >
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-line bg-soft/45 px-4 py-2.5 text-xs">
         {tax.status === "TAXABLE_OVER_1B" ? (
           <>
-            <span className="font-semibold">
+            <span className="font-medium text-ink">
               Tiết kiệm thuế hợp pháp nhờ giữ sổ sạch!
             </span>
-            <span className="tabular-nums font-mono font-bold text-emerald-300">
+            <span className="tabular-nums font-mono text-sm font-semibold text-money">
               Chênh lệch giảm ngay: {formatVnd(tax.legalTaxSavedMinor)}
             </span>
           </>
         ) : (
           <>
-            <span className="font-medium">
-              Đang miễn thuế (≤ 1 tỷ đồng) — Hãy thử bấm &ldquo;🎉 Đơn tiệc công ty
-              (+22.000.000 ₫)&rdquo; để xem máy so sánh kích hoạt!
+            <span className="text-muted">
+              Đang trong vùng miễn thuế (≤ 1.000.000.000 ₫/năm). Chạy kịch bản
+              Đơn tiệc công ty (+22.000.000 ₫) ở cột phải để kiểm chứng so sánh.
             </span>
-            <span className="tabular-nums font-mono text-xs font-semibold">
-              Thuế hiện tại: 0 ₫
+            <span className="tabular-nums font-mono font-medium text-ink-2">
+              Thuế phải nộp: 0 ₫
             </span>
           </>
         )}

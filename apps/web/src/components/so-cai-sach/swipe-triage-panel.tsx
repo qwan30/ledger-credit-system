@@ -1,3 +1,12 @@
+import {
+  ArrowDownLeftIcon,
+  ArrowUpRightIcon,
+  BriefcaseCapitalIcon,
+  CheckBadgeIcon,
+  ShieldEyeOffIcon,
+  SparkleAiIcon,
+  WalletCleanIcon,
+} from "@/components/so-cai-sach/icons";
 import { formatSignedVnd } from "@/lib/merchants/format";
 import type {
   LedgerCategory,
@@ -20,29 +29,29 @@ const SUGGESTION_LABELS: Record<SwipeClassification, string> = {
   PERSONAL: "Cá nhân (Ẩn đời tư)",
 };
 
-const LEDGER_CATEGORY_BADGES: Record<
+const LEDGER_CATEGORY_META: Record<
   LedgerCategory,
-  { label: string; className: string }
+  { label: string; dotClass: string }
 > = {
   BUSINESS_REVENUE: {
     label: "Doanh thu KD",
-    className: "bg-emerald-100 text-emerald-900",
+    dotClass: "bg-money",
   },
   BUSINESS_EXPENSE: {
     label: "Chi phí hợp lý",
-    className: "bg-sky-100 text-sky-900",
+    dotClass: "bg-accent",
   },
   PERSONAL: {
-    label: "Cá nhân • Đã ẩn",
-    className: "bg-slate-200 text-slate-800",
+    label: "Cá nhân · Đã ẩn",
+    dotClass: "bg-muted",
   },
   LOAN_DISBURSEMENT: {
     label: "Giải ngân vay",
-    className: "bg-indigo-100 text-indigo-900",
+    dotClass: "bg-accent",
   },
   OVERNIGHT_YIELD: {
     label: "Lãi qua đêm",
-    className: "bg-amber-100 text-amber-950",
+    dotClass: "bg-warn",
   },
 };
 
@@ -55,125 +64,140 @@ export function SwipeTriagePanel({
   return (
     <section
       aria-label="Hàng Đợi Vuốt 15 Giây Cuối Ngày và Nhật Ký Sổ Cái"
-      className="space-y-4 rounded-3xl border border-slate-200 bg-white p-5 shadow-xs sm:p-6"
+      className="panel-surface space-y-5 rounded-2xl p-5"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <p className="font-mono text-xs font-semibold tracking-wider text-slate-500 uppercase">
-            Open Banking AIS • Tách dòng tiền đời tư &amp; kinh doanh
+        <div className="space-y-0.5">
+          <p className="text-xs text-muted">
+            Open Banking AIS · Tách bạch dòng tiền kinh doanh và sinh hoạt gia đình
           </p>
-          <h2 className="mt-1 text-lg font-bold text-slate-950">
-            Hàng Đợi &ldquo;Vuốt 15 Giây Cuối Ngày&rdquo;
+          <h2 className="text-base font-semibold text-balance text-ink">
+            Hàng Đợi Phân Loại 15 Giây Cuối Ngày
           </h2>
         </div>
-        <span className="rounded-full bg-slate-900 px-3 py-1 font-mono text-xs font-semibold text-white">
+        <span className="tabular-nums inline-flex items-center rounded-full bg-soft px-2.5 py-1 font-mono text-xs font-medium text-ink-2">
           {swipeQueue.length} chờ duyệt
         </span>
       </div>
 
       {swipeQueue.length === 0 ? (
-        <div className="rounded-2xl border border-emerald-200 bg-emerald-50/70 p-5 text-center">
-          <p className="text-sm font-semibold text-emerald-950">
-            Sổ cái hôm nay đã sạch 100%! Mọi giao dịch ngân hàng đã được phân
-            loại minh bạch.
-          </p>
-          <p className="mt-1 text-xs text-emerald-800">
-            Bạn có thể bấm &ldquo;🌙 Khóa Sổ Đêm 23:59&rdquo; để cộng lãi qua đêm và cập
-            nhật Hộ Chiếu Tín Dụng.
-          </p>
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line bg-soft/45 px-4 py-3.5">
+          <div className="flex items-center gap-2.5">
+            <span className="inline-flex size-8 items-center justify-center rounded-lg bg-money/12 text-money">
+              <CheckBadgeIcon />
+            </span>
+            <div>
+              <p className="text-sm font-medium text-ink">
+                Sổ cái hôm nay đã phân loại sạch 100%
+              </p>
+              <p className="text-xs text-muted">
+                Chạy Khóa Sổ Đêm 23:59 ở thanh kịch bản bên phải để cộng lãi qua đêm và ký lại SHA-256.
+              </p>
+            </div>
+          </div>
         </div>
       ) : (
-        <div className="space-y-3">
+        <div className="space-y-2.5">
           {swipeQueue.map((item) => {
             const isInflow = item.direction === "INFLOW";
             return (
               <article
-                className="rounded-2xl border border-slate-200 bg-slate-50/70 p-4"
+                className="rounded-xl border border-line bg-soft/35 p-4"
                 key={item.id}
               >
                 <div className="flex flex-wrap items-start justify-between gap-3">
-                  <div className="space-y-1">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span
-                        className={cn(
-                          "rounded-md px-2 py-0.5 font-mono text-[11px] font-bold",
-                          isInflow
-                            ? "bg-emerald-100 text-emerald-900"
-                            : "bg-rose-100 text-rose-900",
-                        )}
-                      >
-                        {isInflow ? "TIỀN VÀO" : "TIỀN RA"}
-                      </span>
-                      <h3 className="text-sm font-bold text-slate-950">
-                        {item.counterpartyName}
-                      </h3>
+                  <div className="flex items-start gap-3">
+                    <span
+                      className={cn(
+                        "mt-0.5 inline-flex size-8 shrink-0 items-center justify-center rounded-lg border border-line bg-card",
+                        isInflow ? "text-money" : "text-ink-2",
+                      )}
+                    >
+                      {isInflow ? <ArrowDownLeftIcon /> : <ArrowUpRightIcon />}
+                    </span>
+                    <div className="space-y-0.5">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <h3 className="text-sm font-medium text-ink">
+                          {item.counterpartyName}
+                        </h3>
+                        <span className="rounded bg-soft px-1.5 py-0.5 font-mono text-[11px] text-muted">
+                          {isInflow ? "Tiền vào" : "Tiền ra"}
+                        </span>
+                      </div>
+                      <p className="font-mono text-xs text-muted">
+                        {item.bankNarrative}
+                      </p>
                     </div>
-                    <p className="font-mono text-xs text-slate-600">
-                      Nội dung CK: {item.bankNarrative}
-                    </p>
                   </div>
 
                   <p
                     className={cn(
-                      "tabular-nums text-lg font-bold",
-                      isInflow ? "text-emerald-700" : "text-slate-950",
+                      "tabular-nums font-mono text-base font-semibold",
+                      isInflow ? "text-money" : "text-ink",
                     )}
                   >
                     {formatSignedVnd(item.amountMinor, item.direction)}
                   </p>
                 </div>
 
-                <div className="mt-3 flex flex-wrap items-center gap-2 rounded-xl border border-emerald-200/80 bg-white px-3 py-2 text-xs text-slate-700">
-                  <span className="rounded-md bg-emerald-700 px-2 py-0.5 font-mono text-[11px] font-bold text-white">
+                <div className="mt-3 flex flex-wrap items-center gap-2 rounded-lg border border-line bg-card px-3 py-1.5 text-xs">
+                  <span className="inline-flex items-center gap-1 font-mono font-medium text-accent">
+                    <SparkleAiIcon className="size-3.5" />
                     AI {item.aiConfidencePercent}%
                   </span>
-                  <span className="font-semibold text-slate-900">
-                    Gợi ý: {SUGGESTION_LABELS[item.aiSuggestedCategory]}
+                  <span aria-hidden="true" className="text-line-strong">
+                    ·
                   </span>
-                  <span className="text-slate-500">• {item.aiReason}</span>
+                  <span className="font-medium text-ink-2">
+                    Đề xuất: {SUGGESTION_LABELS[item.aiSuggestedCategory]}
+                  </span>
+                  <span className="text-muted">({item.aiReason})</span>
                 </div>
 
                 <div className="mt-3 grid gap-2 sm:grid-cols-3">
                   <button
                     className={cn(
-                      "tactile-control min-h-10 rounded-xl border px-3 py-2 text-xs font-semibold",
+                      "tactile-control inline-flex min-h-9 items-center justify-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium",
                       item.aiSuggestedCategory === "PERSONAL"
-                        ? "border-slate-900 bg-slate-900 text-white"
-                        : "border-slate-300 bg-white text-slate-800 hover:bg-slate-100",
+                        ? "border-accent/35 bg-accent/10 text-accent"
+                        : "border-line bg-card text-ink-2 hover:bg-soft hover:text-ink",
                     )}
                     disabled={isPending}
                     onClick={() => onSwipe(item.id, "PERSONAL")}
                     type="button"
                   >
-                    ⬅ Cá nhân (Ẩn đời tư)
+                    <ShieldEyeOffIcon className="size-3.5" />
+                    <span>Cá nhân (Ẩn đời tư)</span>
                   </button>
 
                   <button
                     className={cn(
-                      "tactile-control min-h-10 rounded-xl border px-3 py-2 text-xs font-semibold",
+                      "tactile-control inline-flex min-h-9 items-center justify-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium",
                       item.aiSuggestedCategory === "BUSINESS_EXPENSE"
-                        ? "border-sky-700 bg-sky-700 text-white"
-                        : "border-sky-300 bg-white text-sky-900 hover:bg-sky-50",
+                        ? "border-accent/35 bg-accent/10 text-accent"
+                        : "border-line bg-card text-ink-2 hover:bg-soft hover:text-ink",
                     )}
                     disabled={isPending}
                     onClick={() => onSwipe(item.id, "BUSINESS_EXPENSE")}
                     type="button"
                   >
-                    ➡ Chi phí KD hợp lý
+                    <BriefcaseCapitalIcon className="size-3.5" />
+                    <span>Chi phí KD hợp lý</span>
                   </button>
 
                   <button
                     className={cn(
-                      "tactile-control min-h-10 rounded-xl border px-3 py-2 text-xs font-semibold",
+                      "tactile-control inline-flex min-h-9 items-center justify-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium",
                       item.aiSuggestedCategory === "BUSINESS_REVENUE"
-                        ? "border-emerald-700 bg-emerald-700 text-white"
-                        : "border-emerald-300 bg-white text-emerald-900 hover:bg-emerald-50",
+                        ? "border-accent/35 bg-accent/10 text-accent"
+                        : "border-line bg-card text-ink-2 hover:bg-soft hover:text-ink",
                     )}
                     disabled={isPending}
                     onClick={() => onSwipe(item.id, "BUSINESS_REVENUE")}
                     type="button"
                   >
-                    ⬆ Doanh thu KD
+                    <WalletCleanIcon className="size-3.5" />
+                    <span>Doanh thu KD</span>
                   </button>
                 </div>
               </article>
@@ -182,57 +206,75 @@ export function SwipeTriagePanel({
         </div>
       )}
 
-      <div className="border-t border-slate-100 pt-4">
-        <div className="mb-3 flex items-center justify-between">
-          <h3 className="text-sm font-bold text-slate-900">
-            Dòng Chảy Sổ Cái Phụ Gần Đây
+      <div className="border-t border-line pt-4">
+        <div className="mb-2.5 flex items-center justify-between">
+          <h3 className="text-xs font-semibold text-ink-2">
+            Nhật Ký Sổ Cái Phụ Gần Đây
           </h3>
-          <span className="font-mono text-xs text-slate-500">
+          <span className="font-mono text-[11px] text-muted">
             Append-Only Audit Trail
           </span>
         </div>
 
-        <ul className="divide-y divide-slate-100 rounded-2xl border border-slate-100 bg-slate-50/50">
-          {recentLedger.slice(0, 6).map((entry) => {
-            const badge = LEDGER_CATEGORY_BADGES[entry.category];
-            return (
-              <li
-                className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 text-xs"
-                key={entry.id}
-              >
-                <div className="space-y-0.5">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span
+        <div className="ledger-scroll rounded-xl border border-line">
+          <table className="w-full border-collapse text-left text-xs">
+            <thead>
+              <tr className="border-b border-line bg-soft/55 text-muted">
+                <th className="px-3.5 py-2.5 font-medium" scope="col">
+                  Hạng mục
+                </th>
+                <th className="px-3.5 py-2.5 font-medium" scope="col">
+                  Bút toán &amp; chứng từ
+                </th>
+                <th
+                  className="px-3.5 py-2.5 text-right font-medium"
+                  scope="col"
+                >
+                  Số tiền (VND)
+                </th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-line bg-card">
+              {recentLedger.slice(0, 6).map((entry) => {
+                const meta = LEDGER_CATEGORY_META[entry.category];
+                return (
+                  <tr
+                    className="transition-colors hover:bg-soft/40"
+                    key={entry.id}
+                  >
+                    <td className="whitespace-nowrap px-3.5 py-2.5">
+                      <span className="inline-flex items-center gap-1.5 font-medium text-ink-2">
+                        <span
+                          aria-hidden="true"
+                          className={cn("size-1.5 rounded-full", meta.dotClass)}
+                        />
+                        {meta.label}
+                      </span>
+                    </td>
+                    <td className="px-3.5 py-2.5">
+                      <p className="font-medium text-ink">{entry.label}</p>
+                      {entry.note && (
+                        <p className="mt-0.5 text-[11px] text-muted">
+                          {entry.note}
+                        </p>
+                      )}
+                    </td>
+                    <td
                       className={cn(
-                        "rounded-md px-2 py-0.5 font-mono text-[10px] font-semibold",
-                        badge.className,
+                        "tabular-nums whitespace-nowrap px-3.5 py-2.5 text-right font-mono text-xs font-semibold",
+                        entry.direction === "INFLOW"
+                          ? "text-money"
+                          : "text-ink",
                       )}
                     >
-                      {badge.label}
-                    </span>
-                    <span className="font-semibold text-slate-900">
-                      {entry.label}
-                    </span>
-                  </div>
-                  {entry.note && (
-                    <p className="text-slate-500">{entry.note}</p>
-                  )}
-                </div>
-
-                <span
-                  className={cn(
-                    "tabular-nums font-mono text-sm font-bold",
-                    entry.direction === "INFLOW"
-                      ? "text-emerald-700"
-                      : "text-slate-800",
-                  )}
-                >
-                  {formatSignedVnd(entry.amountMinor, entry.direction)}
-                </span>
-              </li>
-            );
-          })}
-        </ul>
+                      {formatSignedVnd(entry.amountMinor, entry.direction)}
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
       </div>
     </section>
   );

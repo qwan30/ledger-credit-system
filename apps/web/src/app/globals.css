@@ -1,29 +1,118 @@
 @import "tailwindcss";
 
-:root {
-  --background: #f3f6f4;
-  --foreground: #0f172a;
-  --surface: #ffffff;
-  --surface-muted: #e8efec;
-  --border: #d2ded8;
-  --accent: #047857;
-  --accent-foreground: #ffffff;
-  --danger: #b91c1c;
-  --muted-foreground: #475569;
+:root,
+:root[data-theme="light"] {
+  color-scheme: light;
+  --page: #f7f7f5;
+  --card: #ffffff;
+  --soft: #f1f1ee;
+  --side: #f3f3f0;
+  --ink: #141519;
+  --ink-2: #454852;
+  --muted: #646873;
+  --line: rgb(15 23 42 / 0.08);
+  --line-strong: rgb(15 23 42 / 0.15);
+  --accent: #3358d4;
+  --on-accent: #ffffff;
+  --money: #0c7a53;
+  --warn: #b45309;
+  --down: #c81e1e;
+  --live: #12a150;
+  --passport-bg: #0f1218;
+  --passport-card: #171b24;
+  --passport-line: rgb(255 255 255 / 0.09);
+  --shadow-card: 0 1px 2px rgb(15 23 42 / 0.04), 0 1px 1px rgb(15 23 42 / 0.02);
+
+  --background: var(--page);
+  --foreground: var(--ink);
+  --surface: var(--card);
+  --surface-muted: var(--soft);
+  --border: var(--line-strong);
+  --accent-foreground: var(--on-accent);
+  --danger: var(--down);
+  --muted-foreground: var(--muted);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --page: #0b0c0f;
+    --card: #12141a;
+    --soft: #1a1d25;
+    --side: #0f1116;
+    --ink: #f2f3f7;
+    --ink-2: #c2c5cf;
+    --muted: #8b909d;
+    --line: rgb(255 255 255 / 0.08);
+    --line-strong: rgb(255 255 255 / 0.16);
+    --accent: #7895ff;
+    --on-accent: #0b0c0f;
+    --money: #34c48b;
+    --warn: #f59e0b;
+    --down: #ff6b70;
+    --live: #22c55e;
+    --passport-bg: #151922;
+    --passport-card: #1c222e;
+    --passport-line: rgb(255 255 255 / 0.1);
+    --shadow-card: 0 1px 2px rgb(0 0 0 / 0.35), 0 0 0 1px rgb(255 255 255 / 0.04);
+  }
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --page: #0b0c0f;
+  --card: #12141a;
+  --soft: #1a1d25;
+  --side: #0f1116;
+  --ink: #f2f3f7;
+  --ink-2: #c2c5cf;
+  --muted: #8b909d;
+  --line: rgb(255 255 255 / 0.08);
+  --line-strong: rgb(255 255 255 / 0.16);
+  --accent: #7895ff;
+  --on-accent: #0b0c0f;
+  --money: #34c48b;
+  --warn: #f59e0b;
+  --down: #ff6b70;
+  --live: #22c55e;
+  --passport-bg: #151922;
+  --passport-card: #1c222e;
+  --passport-line: rgb(255 255 255 / 0.1);
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.35), 0 0 0 1px rgb(255 255 255 / 0.04);
 }
 
 @theme inline {
+  --color-page: var(--page);
+  --color-card: var(--card);
+  --color-soft: var(--soft);
+  --color-side: var(--side);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-accent: var(--accent);
+  --color-on-accent: var(--on-accent);
+  --color-money: var(--money);
+  --color-warn: var(--warn);
+  --color-down: var(--down);
+  --color-live: var(--live);
+  --color-passport-bg: var(--passport-bg);
+  --color-passport-card: var(--passport-card);
+  --color-passport-line: var(--passport-line);
+
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-surface: var(--surface);
   --color-surface-muted: var(--surface-muted);
   --color-border: var(--border);
-  --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
   --color-danger: var(--danger);
   --color-muted-foreground: var(--muted-foreground);
-  --font-sans: var(--font-heading);
-  --font-mono: var(--font-mono);
+
+  --font-sans: var(--font-sans-vn);
+  --font-mono: var(--font-mono-code);
+  --shadow-panel: var(--shadow-card);
 }
 
 * {
@@ -31,16 +120,17 @@
 }
 
 html {
-  scroll-behavior: smooth;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: var(--font-heading), system-ui, -apple-system, sans-serif;
-  min-height: 100vh;
+  background: var(--page);
+  color: var(--ink);
+  font-family: var(--font-sans-vn), system-ui, -apple-system, sans-serif;
+  font-size: 14px;
+  line-height: 1.5;
+  min-block-size: 100dvh;
 }
 
 a {
@@ -55,23 +145,84 @@ textarea {
   font: inherit;
 }
 
-.tabular-nums {
-  font-variant-numeric: tabular-nums;
+button:not(:disabled) {
+  cursor: pointer;
 }
 
-.grid-sheen {
-  background-image:
-    linear-gradient(rgba(4, 120, 87, 0.045) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(4, 120, 87, 0.045) 1px, transparent 1px);
-  background-size: 28px 28px;
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+}
+
+.panel-surface {
+  background: var(--card);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-card);
+}
+
+.pill-wrap-balance {
+  display: flex;
+  flex-wrap: wrap;
+  flex-wrap: balance;
+}
+
+.cockpit-tablist {
+  display: flex;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.cockpit-tablist::-webkit-scrollbar {
+  display: none;
+}
+
+.cockpit-tab {
+  position: relative;
+  flex: none;
+  color: var(--muted);
+  transition: color 150ms ease-out;
+}
+
+.cockpit-tab:hover {
+  color: var(--ink);
+}
+
+.cockpit-tab[aria-selected="true"] {
+  color: var(--ink);
+}
+
+.cockpit-tab[aria-selected="true"]::after {
+  content: "";
+  position: absolute;
+  inset-inline: 10px;
+  inset-block-end: 0;
+  border-block-end: 2px solid var(--accent);
+}
+
+.ledger-scroll {
+  overflow-x: auto;
+  scrollbar-gutter: stable;
+  overscroll-behavior: contain;
 }
 
 .tactile-control {
-  transition-property: transform, background-color, border-color, color, box-shadow, opacity;
+  transition-property: transform, opacity, background-color, border-color, color;
   transition-duration: 150ms;
   transition-timing-function: ease-out;
 }
 
 .tactile-control:active:not(:disabled) {
   transform: scale(0.985);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

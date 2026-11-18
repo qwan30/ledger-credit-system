@@ -1,5 +1,11 @@
 import Link from "next/link";
 
+import {
+  BankBuildingIcon,
+  BrandLedgerIcon,
+  MoonClockIcon,
+  SunModeIcon,
+} from "@/components/so-cai-sach/icons";
 import type {
   EngineSource,
   MerchantProfile,
@@ -9,11 +15,15 @@ import { cn } from "@/lib/utils";
 
 export type CockpitViewMode = "ALL" | "MERCHANT" | "LENDER";
 
-const SECTOR_OPTIONS: Array<{ value: MerchantSector; label: string }> = [
-  { value: "FNB_MANUFACTURING", label: "Ăn uống / SX 4.5%" },
-  { value: "RETAIL_GOODS", label: "Bán lẻ / Tạp hóa 1.5%" },
-  { value: "SERVICES", label: "Dịch vụ 7.0%" },
-  { value: "PROPERTY_LEASING", label: "Cho thuê tài sản 10.0%" },
+const SECTOR_OPTIONS: Array<{
+  value: MerchantSector;
+  label: string;
+  rate: string;
+}> = [
+  { value: "FNB_MANUFACTURING", label: "Ăn uống · SX", rate: "4.5%" },
+  { value: "RETAIL_GOODS", label: "Bán lẻ", rate: "1.5%" },
+  { value: "SERVICES", label: "Dịch vụ", rate: "7.0%" },
+  { value: "PROPERTY_LEASING", label: "Cho thuê", rate: "10.0%" },
 ];
 
 interface MerchantHeaderProps {
@@ -24,6 +34,8 @@ interface MerchantHeaderProps {
   onSectorChange: (sector: MerchantSector) => void;
   isPending: boolean;
   compactShell?: boolean;
+  theme: "light" | "dark";
+  onToggleTheme: () => void;
 }
 
 export function MerchantHeader({
@@ -34,59 +46,60 @@ export function MerchantHeader({
   onSectorChange,
   isPending,
   compactShell = false,
+  theme,
+  onToggleTheme,
 }: MerchantHeaderProps) {
   return (
-    <header className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3 shadow-xs">
-        <div className="flex flex-wrap items-center gap-3">
-          <span className="inline-flex items-center gap-2 rounded-full bg-emerald-950 px-3 py-1 font-mono text-xs font-medium text-emerald-100">
-            SỔ CÁI SẠCH • VN 2026
-          </span>
-          <span
-            className={cn(
-              "inline-flex items-center gap-2 rounded-full border px-3 py-1 font-mono text-xs font-medium",
-              source === "live-api"
-                ? "border-emerald-300 bg-emerald-50 text-emerald-900"
-                : "border-amber-300 bg-amber-50 text-amber-900",
-            )}
-          >
+    <header className="panel-surface overflow-clip rounded-2xl">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-4 py-2.5 sm:px-5">
+        <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2">
+            <span className="inline-flex size-7 items-center justify-center rounded-lg bg-ink text-card">
+              <BrandLedgerIcon className="size-4" />
+            </span>
+            <span className="text-sm font-semibold text-ink">Sổ Cái Sạch</span>
+            <span className="hidden rounded-md bg-soft px-1.5 py-0.5 font-mono text-[11px] font-medium text-muted sm:inline">
+              VN 2026
+            </span>
+          </div>
+
+          <span aria-hidden="true" className="h-4 w-px bg-line" />
+
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-soft px-2.5 py-1 font-mono text-xs font-medium text-ink-2">
             <span
               aria-hidden="true"
               className={cn(
-                "h-2 w-2 rounded-full",
-                source === "live-api" ? "bg-emerald-600" : "bg-amber-600",
+                "size-2 rounded-full",
+                source === "live-api" ? "bg-live" : "bg-warn",
               )}
             />
             {source === "live-api" ? "API Live :3000" : "Local Sandbox Engine"}
           </span>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex w-full min-w-0 flex-wrap items-center justify-between gap-2 sm:w-auto sm:justify-end">
           <div
             aria-label="Chế độ hiển thị"
-            className="inline-flex rounded-xl border border-slate-200 bg-slate-100 p-1"
+            className="cockpit-tablist min-w-0 flex-1 rounded-lg bg-soft/70 px-1 sm:flex-none"
             role="tablist"
           >
             {(
               [
                 { id: "ALL", label: "Toàn cảnh 3-in-1" },
-                { id: "MERCHANT", label: "1. Quầy Chủ Quán" },
-                { id: "LENDER", label: "2. Cổng Ngân Hàng" },
+                { id: "MERCHANT", label: "Quầy Chủ Quán" },
+                { id: "LENDER", label: "Cổng Ngân Hàng" },
               ] as const
             ).map((tab) => {
               const active = viewMode === tab.id;
               return (
                 <button
                   aria-selected={active}
-                  className={cn(
-                    "tactile-control min-h-9 rounded-lg px-3 py-1.5 text-xs font-semibold",
-                    active
-                      ? "bg-white text-slate-950 shadow-xs"
-                      : "text-slate-600 hover:text-slate-900",
-                  )}
+                  className="cockpit-tab min-h-9 min-w-0 flex-1 truncate px-2 py-1.5 text-center text-xs font-medium sm:flex-none sm:px-3"
+                  id={`cockpit-tab-${tab.id.toLowerCase()}`}
                   key={tab.id}
                   onClick={() => onViewModeChange(tab.id)}
                   role="tab"
+                  title={tab.label}
                   type="button"
                 >
                   {tab.label}
@@ -95,16 +108,30 @@ export function MerchantHeader({
             })}
           </div>
 
+          <button
+            aria-label={
+              theme === "dark"
+                ? "Chuyển sang giao diện sáng"
+                : "Chuyển sang giao diện tối"
+            }
+            className="tactile-control inline-flex size-9 items-center justify-center rounded-lg border border-line bg-card text-ink-2 hover:bg-soft hover:text-ink"
+            onClick={onToggleTheme}
+            title={theme === "dark" ? "Giao diện sáng" : "Giao diện tối"}
+            type="button"
+          >
+            {theme === "dark" ? <SunModeIcon /> : <MoonClockIcon />}
+          </button>
+
           {!compactShell && (
-            <div className="flex items-center gap-2">
+            <div className="hidden items-center gap-1.5 md:flex">
               <Link
-                className="tactile-control inline-flex min-h-9 items-center rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
+                className="tactile-control inline-flex min-h-9 items-center rounded-lg border border-line bg-card px-2.5 py-1.5 text-xs font-medium text-ink-2 hover:bg-soft hover:text-ink"
                 href="/login"
               >
                 Đăng nhập BFF
               </Link>
               <Link
-                className="tactile-control inline-flex min-h-9 items-center rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100"
+                className="tactile-control inline-flex min-h-9 items-center rounded-lg border border-line bg-card px-2.5 py-1.5 text-xs font-medium text-ink-2 hover:bg-soft hover:text-ink"
                 href="/dashboard"
               >
                 Customer Shell
@@ -114,76 +141,77 @@ export function MerchantHeader({
         </div>
       </div>
 
-      <div className="rounded-3xl border border-emerald-900/15 bg-white p-5 shadow-xs sm:p-6">
-        <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-start">
-          <div className="space-y-2">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="rounded-lg bg-emerald-100 px-2.5 py-1 font-mono text-xs font-semibold text-emerald-900">
-                MST: {merchant.taxCode}
-              </span>
-              <span className="rounded-lg bg-slate-100 px-2.5 py-1 font-mono text-xs text-slate-700">
-                {merchant.qrCounterCode}
-              </span>
-            </div>
-            <h1 className="text-2xl font-bold tracking-tight text-balance text-slate-950 sm:text-3xl">
+      <div className="flex flex-col justify-between gap-4 px-4 py-4 sm:px-5 lg:flex-row lg:items-center">
+        <div className="min-w-0 space-y-1.5">
+          <div className="flex flex-wrap items-center gap-2">
+            <h1 className="text-xl font-semibold text-balance text-ink sm:text-2xl">
               {merchant.businessName}
             </h1>
-            <p className="text-sm text-slate-600">
-              Chủ hộ kinh doanh:{" "}
-              <strong className="font-semibold text-slate-900">
-                {merchant.ownerName}
-              </strong>
-            </p>
+            <span className="rounded-md bg-soft px-2 py-0.5 font-mono text-xs text-ink-2">
+              MST {merchant.taxCode}
+            </span>
+            <span className="rounded-md bg-soft px-2 py-0.5 font-mono text-xs text-muted">
+              {merchant.qrCounterCode}
+            </span>
           </div>
 
-          <div className="rounded-2xl border border-emerald-200 bg-emerald-50/80 px-4 py-3 text-sm text-emerald-950 lg:max-w-md">
-            <div className="flex items-center gap-2 font-semibold">
-              <span
-                aria-hidden="true"
-                className="inline-block h-2.5 w-2.5 rounded-full bg-emerald-600"
-              />
-              <span>
-                {merchant.linkedBankName} • {merchant.linkedAccountMasked}
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted">
+            <span>
+              Chủ hộ: <strong className="font-medium text-ink-2">{merchant.ownerName}</strong>
+            </span>
+            <span aria-hidden="true">·</span>
+            <span className="inline-flex items-center gap-1.5 text-ink-2">
+              <BankBuildingIcon className="size-3.5 text-money" />
+              <span className="font-medium">
+                {merchant.linkedBankName} {merchant.linkedAccountMasked}
               </span>
-            </div>
-            <p className="mt-1 text-xs leading-5 text-emerald-900/90">
-              Tiền nằm 100% tại tài khoản gốc của bạn — kết nối Open API Thông
-              tư 64/2024/TT-NHNN, không qua ví trung gian.
-            </p>
+            </span>
+            <span aria-hidden="true" className="hidden sm:inline">
+              ·
+            </span>
+            <span className="text-pretty text-muted">
+              Tiền nằm 100% tại tài khoản gốc của bạn · Kết nối Open API TT64/2024/TT-NHNN
+            </span>
           </div>
         </div>
 
-        <div className="mt-5 border-t border-slate-100 pt-4">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="text-xs font-semibold tracking-wide text-slate-600 uppercase">
-              Ngành nghề tính thuế Nghị định 141/2026:
-            </span>
-            <div
-              aria-label="Chọn ngành nghề kinh doanh"
-              className="flex flex-wrap gap-2"
-              role="group"
-            >
-              {SECTOR_OPTIONS.map((option) => {
-                const selected = merchant.sector === option.value;
-                return (
-                  <button
-                    aria-pressed={selected}
+        <div className="flex shrink-0 flex-col items-start gap-1.5 lg:items-end">
+          <span className="text-xs font-medium text-muted">
+            Biểu thuế ngành Nghị định 141/2026
+          </span>
+          <div
+            aria-label="Chọn ngành nghề kinh doanh"
+            className="flex flex-wrap gap-1 rounded-xl bg-soft p-1 sm:flex-nowrap"
+            role="group"
+          >
+            {SECTOR_OPTIONS.map((option) => {
+              const selected = merchant.sector === option.value;
+              return (
+                <button
+                  aria-pressed={selected}
+                  className={cn(
+                    "tactile-control inline-flex min-h-8 items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-medium",
+                    selected
+                      ? "bg-card text-ink ring-1 ring-line-strong"
+                      : "text-ink-2 hover:text-ink",
+                  )}
+                  disabled={isPending}
+                  key={option.value}
+                  onClick={() => onSectorChange(option.value)}
+                  type="button"
+                >
+                  <span>{option.label}</span>
+                  <span
                     className={cn(
-                      "tactile-control min-h-10 rounded-xl border px-3.5 py-2 text-xs font-semibold",
-                      selected
-                        ? "border-emerald-700 bg-emerald-700 text-white shadow-xs"
-                        : "border-slate-200 bg-slate-50 text-slate-700 hover:border-emerald-300 hover:bg-emerald-50/50",
+                      "tabular-nums font-mono text-[11px]",
+                      selected ? "text-accent" : "text-muted",
                     )}
-                    disabled={isPending}
-                    key={option.value}
-                    onClick={() => onSectorChange(option.value)}
-                    type="button"
                   >
-                    {option.label}
-                  </button>
-                );
-              })}
-            </div>
+                    {option.rate}
+                  </span>
+                </button>
+              );
+            })}
           </div>
         </div>
       </div>
