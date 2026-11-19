@@ -1,4 +1,10 @@
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 
 export default function NewTransferPage() {
   return (
@@ -6,12 +12,14 @@ export default function NewTransferPage() {
       <CardHeader>
         <CardTitle>Create transfer</CardTitle>
         <CardDescription>
-          This screen is reserved for the customer transfer flow. It will submit to the BFF once the Java transfer
-          parity endpoint is available.
+          Customer transfer workspace routed through the authenticated Next.js
+          BFF to the NestJS ledger transfers endpoint with integer minor-unit
+          validation.
         </CardDescription>
       </CardHeader>
-      <CardContent className="text-sm text-muted-foreground">
-        Planned inputs: source account, destination, purpose, amount in minor units, and customer confirmation.
+      <CardContent className="text-xs text-muted sm:text-sm">
+        Required inputs: source account, destination account, idempotency key,
+        integer VND minor units, and customer confirmation.
       </CardContent>
     </Card>
   );

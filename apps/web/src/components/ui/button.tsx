@@ -17,9 +17,9 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 }
 
 const variantClasses: Record<ButtonVariant, string> = {
-  primary: "bg-accent text-accent-foreground hover:opacity-90",
-  secondary: "bg-surface text-foreground border border-border hover:bg-surface-muted",
-  ghost: "bg-transparent text-foreground hover:bg-surface-muted",
+  primary: "bg-accent text-on-accent hover:opacity-90",
+  secondary: "border border-line-strong bg-card text-ink hover:bg-soft",
+  ghost: "bg-transparent text-ink-2 hover:bg-soft hover:text-ink",
 };
 
 export function Button({
@@ -31,14 +31,16 @@ export function Button({
   ...props
 }: ButtonProps) {
   const classes = cn(
-    "inline-flex h-11 items-center justify-center rounded-full px-5 text-sm font-medium transition",
+    "tactile-control inline-flex min-h-10 items-center justify-center rounded-lg px-4 text-xs font-medium sm:text-sm disabled:opacity-50",
     variantClasses[variant],
     className,
   );
 
   if (asChild) {
     if (!isValidElement(children)) {
-      throw new Error("Button with asChild expects a single React element child.");
+      throw new Error(
+        "Button with asChild expects a single React element child.",
+      );
     }
 
     const child = children as ReactElement<{ className?: string }>;
