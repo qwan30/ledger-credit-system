@@ -19,6 +19,7 @@ const auditQuerySchema = z.object({
   idempotencyKey: z.string().trim().min(1).max(128).optional(),
   limit: z.coerce.number().int().min(1).max(200).optional()
 });
+const transferIdSchema = z.string().uuid();
 
 @Controller("ops")
 @Roles("OPS", "AUDITOR", "ADMIN")
@@ -91,7 +92,7 @@ export class OpsController {
     reply.status(202);
 
     return {
-      data: await this.externalRailService.redriveTransfer(request.params.transferRequestId, getRequestContext(request))
+      data: await this.externalRailService.redriveTransfer(parseSchema(transferIdSchema, request.params.transferRequestId), getRequestContext(request))
     };
   }
 
@@ -100,7 +101,7 @@ export class OpsController {
   @Post("transfers/:transferRequestId/reconcile")
   async reconcileTransfer(@Req() request: FastifyRequest & { params: { transferRequestId: string } }) {
     return {
-      data: await this.externalRailService.reconcileTransfer(request.params.transferRequestId, getRequestContext(request))
+      data: await this.externalRailService.reconcileTransfer(parseSchema(transferIdSchema, request.params.transferRequestId), getRequestContext(request))
     };
   }
 

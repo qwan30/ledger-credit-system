@@ -75,6 +75,22 @@ export class AppConfigService {
     return this.configService.get("EXTERNAL_RAIL_RECONCILIATION_MIN_AGE_SECONDS", { infer: true });
   }
 
+  get paymentDispatchPaused(): boolean {
+    return this.configService.get("PAYMENT_DISPATCH_PAUSED", { infer: true });
+  }
+
+  get paymentRailSimulatorUrl(): string | undefined {
+    return this.configService.get("PAYMENT_RAIL_SIMULATOR_URL", { infer: true });
+  }
+
+  get paymentRailSimulatorToken(): string | undefined {
+    return this.configService.get("PAYMENT_RAIL_SIMULATOR_TOKEN", { infer: true });
+  }
+
+  get paymentRailSimulatorContract(): AppEnvironment["PAYMENT_RAIL_SIMULATOR_CONTRACT"] {
+    return this.configService.get("PAYMENT_RAIL_SIMULATOR_CONTRACT", { infer: true });
+  }
+
   get interestRateBps(): bigint {
     return BigInt(this.configService.get("INTEREST_RATE_BPS", { infer: true }));
   }

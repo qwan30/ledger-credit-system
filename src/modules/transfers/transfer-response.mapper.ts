@@ -23,11 +23,14 @@ export function mapTransferResponse(transfer: MappableTransferRecord, defaultExt
     transfer.transferType === "INTERNAL" ||
     (transfer.transferType === undefined && Boolean(transfer.destinationAccountId));
   const resolvedProvider = isInternal ? null : (transfer.externalRailProvider ?? defaultExternalProvider);
+  const amount = Money.fromMinorUnits(transfer.currency, transfer.amountMinor);
+  const legacyAmount = amount.minorUnits <= BigInt(Number.MAX_SAFE_INTEGER) &&
+    amount.minorUnits >= BigInt(Number.MIN_SAFE_INTEGER) ? amount.toJSON() : { currency: amount.currency };
 
   return {
     transferRequestId: transfer.id,
     status: transfer.status,
-    amount: Money.fromMinorUnits(transfer.currency, transfer.amountMinor).toJSON(),
+    amount: { ...legacyAmount, amountMinor: amount.minorUnits.toString() },
     sourceAccountId: transfer.sourceAccountId,
     destination: isInternal
       ? {

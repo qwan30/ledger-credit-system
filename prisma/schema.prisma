@@ -20,6 +20,11 @@ enum LedgerAccountCategory {
   EXTERNAL_SETTLEMENT
   INTEREST_REVENUE
   INTERNAL_SUSPENSE
+  MERCHANT_RECEIVABLE
+  MERCHANT_PAYABLE
+  MERCHANT_BANK_CASH
+  MERCHANT_PROCESSING_EXPENSE
+  MERCHANT_REFUND_RECEIVABLE
 }
 
 enum NormalBalanceDirection {
@@ -168,6 +173,7 @@ model JournalEntry {
   sourceOperationType String
   correlationId       String?
   idempotencyKey      String?
+  effectKey           String?                      @unique
   description         String?
   createdAt           DateTime                     @default(now())
   postings            Posting[]
@@ -178,6 +184,9 @@ model JournalEntry {
   @@index([transferRequestId])
   @@index([batchRunId])
   @@index([correlationId])
+  merchantPaymentCommand MerchantPaymentCommand?
+  merchantSettlementReceipt MerchantSettlementReceipt?
+
   @@map("journal_entry")
 }
 
@@ -210,6 +219,8 @@ model TransferRequest {
   amountMinor                      BigInt
   currency                         String
   idempotencyKey                   String
+  idempotencyActorScope            String?
+  dispatchRequired                 Boolean                 @default(false)
   requestHash                      String
   correlationId                    String?
   externalRailProvider             String?                 @default("simulator")
@@ -224,7 +235,7 @@ model TransferRequest {
   journalEntries                   JournalEntry[]
   externalEvents                   ExternalTransferEvent[]
 
-  @@unique([idempotencyKey])
+  @@unique([idempotencyActorScope, idempotencyKey])
   @@index([sourceAccountId])
   @@index([destinationAccountId])
   @@index([status])
@@ -449,6 +460,14 @@ model ExternalTransferEvent {
   providerEventId   String?
   eventType         ExternalTransferEventType
   payload           Json
+  payloadHash       String?
+  source            String?
+  contractVersion   String?
+  amountMinor       BigInt?
+  currency          String?
+  effectiveAt       DateTime?                 @db.Timestamptz(3)
+  failureReason     String?
+  applicationResult String?
   createdAt         DateTime                  @default(now())
   processedAt       DateTime?
   transferRequest   TransferRequest           @relation(fields: [transferRequestId], references: [id], onDelete: Restrict)
@@ -456,6 +475,72 @@ model ExternalTransferEvent {
   @@unique([provider, providerEventId])
   @@index([transferRequestId, eventType])
   @@map("external_transfer_event")
+}
+
+enum PaymentDispatchStatus {
+  READY
+  SENDING
+  UNKNOWN
+  ACKNOWLEDGED
+  FINAL
+  REVIEW
+}
+
+model PaymentDispatch {
+  id                     String                   @id @default(uuid()) @db.Uuid
+  intentId               String                   @db.Uuid
+  kind                   String
+  provider               String
+  reference              String
+  contractVersion        String
+  status                 PaymentDispatchStatus    @default(READY)
+  firstSendAt            DateTime?                @db.Timestamptz(3)
+  acknowledgedAt         DateTime?                @db.Timestamptz(3)
+  verificationDeadlineAt DateTime?                @db.Timestamptz(3)
+  leaseVersion           Int                      @default(0)
+  leaseExpiresAt         DateTime?                @db.Timestamptz(3)
+  nextActionAt           DateTime                 @default(now()) @db.Timestamptz(3)
+  lastError              String?
+  createdAt              DateTime                 @default(now()) @db.Timestamptz(3)
+  updatedAt              DateTime                 @updatedAt @db.Timestamptz(3)
+  attempts               PaymentDispatchAttempt[]
+
+  @@unique([intentId, kind])
+  @@unique([provider, reference])
+  @@index([status, nextActionAt, id])
+  @@map("payment_dispatch")
+}
+
+model PaymentDispatchAttempt {
+  id          String          @id @default(uuid()) @db.Uuid
+  dispatchId  String          @db.Uuid
+  leaseVersion Int
+  action      String
+  result      String?
+  startedAt   DateTime        @default(now()) @db.Timestamptz(3)
+  completedAt DateTime?       @db.Timestamptz(3)
+  dispatch    PaymentDispatch @relation(fields: [dispatchId], references: [id], onDelete: Restrict)
+
+  @@index([dispatchId, startedAt])
+  @@map("payment_dispatch_attempt")
+}
+
+model ProviderEventConflict {
+  id               String   @id @default(uuid()) @db.Uuid
+  provider         String
+  providerEventId  String
+  intentId         String   @db.Uuid
+  existingIntentId String   @db.Uuid
+  receivedHash     String
+  existingHash     String
+  reason           String   @default("EVENT_ID_CONFLICT")
+  receivedPayload  Json?
+  createdAt        DateTime @default(now()) @db.Timestamptz(3)
+
+  @@unique([provider, providerEventId, intentId, receivedHash])
+  @@index([intentId, createdAt])
+  @@index([existingIntentId, createdAt])
+  @@map("provider_event_conflict")
 }
 
 model BalanceProjection {
@@ -605,4 +690,335 @@ model MerchantLoanOffer {
 
   @@index([merchantId, status])
   @@map("merchant_loan_offer")
+}
+
+model SettlementPeriod {
+  id                   String                   @id @default(uuid()) @db.Uuid
+  provider             String
+  kind                 String
+  currency             String
+  startAt              DateTime                 @db.Timestamptz(3)
+  cutoffAt             DateTime                 @db.Timestamptz(3)
+  sourceWatermark      BigInt                   @default(0)
+  status               String
+  createdAt            DateTime                 @default(now()) @db.Timestamptz(3)
+  nextReconcileAt      DateTime                 @default(now()) @db.Timestamptz(3)
+  statements           SettlementStatement[]
+  runs                 SettlementRun[]
+  heads                SettlementDecisionHead[]
+  cases                SettlementExceptionCase[]
+  closes               SettlementCloseReport[]
+
+  @@unique([provider, kind, currency, startAt, cutoffAt])
+  @@index([provider, kind, createdAt])
+  @@index([nextReconcileAt])
+  @@map("settlement_period")
+}
+
+model SettlementStatement {
+  id                String             @id @default(uuid()) @db.Uuid
+  periodId          String             @db.Uuid
+  revision          Int
+  previousId        String?            @db.Uuid
+  sourceFileId      String
+  sourceChecksum    String?
+  sourceLabel       String
+  checksum          String
+  schemaVersion     Int
+  complete          Boolean
+  rowCount          Int
+  grossMinor        BigInt
+  feeMinor          BigInt
+  netMinor          BigInt
+  createdAt         DateTime           @default(now()) @db.Timestamptz(3)
+  period            SettlementPeriod   @relation(fields: [periodId], references: [id], onDelete: Restrict)
+  rows              SettlementRow[]
+  runs              SettlementRun[]
+
+  @@unique([periodId, revision])
+  @@unique([periodId, sourceFileId])
+  @@map("settlement_statement")
+}
+
+model SettlementRow {
+  id              String              @id @default(uuid()) @db.Uuid
+  statementId     String              @db.Uuid
+  externalRowId   String
+  reference       String?
+  batchKey        String?
+  currency        String
+  grossMinor      BigInt
+  feeMinor        BigInt
+  netMinor        BigInt
+  effectiveAt     DateTime            @db.Timestamptz(3)
+  statement       SettlementStatement @relation(fields: [statementId], references: [id], onDelete: Restrict)
+
+  @@unique([statementId, externalRowId])
+  @@index([statementId, reference])
+  @@index([statementId, batchKey])
+  @@index([reference])
+  @@index([batchKey])
+  @@map("settlement_row")
+}
+
+model SettlementSourceChange {
+  id         BigInt   @id @default(autoincrement())
+  sourceTx   BigInt   @default(dbgenerated("txid_current()"))
+  provider   String
+  kind       String
+  intentId   String   @db.Uuid
+  reference  String?
+  businessAt DateTime @db.Timestamptz(3)
+
+  @@index([provider, kind, sourceTx])
+  @@index([intentId, sourceTx])
+  @@map("settlement_source_change")
+}
+
+model SettlementRun {
+  id              String                @id @default(uuid()) @db.Uuid
+  periodId        String                @db.Uuid
+  statementId     String?               @db.Uuid
+  mode            String
+  rulesVersion    String
+  sourceWatermark BigInt
+  keyCount        Int
+  changedCount    Int                   @default(0)
+  createdAt       DateTime              @default(now()) @db.Timestamptz(3)
+  period          SettlementPeriod      @relation(fields: [periodId], references: [id], onDelete: Restrict)
+  statement       SettlementStatement?  @relation(fields: [statementId], references: [id], onDelete: Restrict)
+  decisions       SettlementDecisionVersion[]
+  closes          SettlementCloseReport[]
+
+  @@index([periodId, createdAt])
+  @@map("settlement_run")
+}
+
+model SettlementDecisionVersion {
+  id                 String                      @id @default(uuid()) @db.Uuid
+  runId              String                      @db.Uuid
+  previousDecisionId String?                     @db.Uuid
+  key                String
+  code               String
+  fingerprint        String
+  intentIds          String[]                    @db.Uuid
+  statementRowIds    String[]                    @db.Uuid
+  references         String[]
+  batchKeys          String[]
+  exposureMinor      BigInt
+  caseDue            Boolean
+  dueAt              DateTime                    @db.Timestamptz(3)
+  evidence           Json
+  createdAt          DateTime                    @default(now()) @db.Timestamptz(3)
+  run                SettlementRun               @relation(fields: [runId], references: [id], onDelete: Restrict)
+  currentHead        SettlementDecisionHead?
+  cases              SettlementExceptionCase[]
+  proposals          SettlementProposal[]
+
+  @@unique([runId, key])
+  @@index([intentIds], type: Gin)
+  @@index([statementRowIds], type: Gin)
+  @@index([references], type: Gin)
+  @@index([batchKeys], type: Gin)
+  @@map("settlement_decision_version")
+}
+
+model SettlementDecisionHead {
+  id         String                    @id @default(uuid()) @db.Uuid
+  periodId   String                    @db.Uuid
+  key        String
+  decisionId String                    @unique @db.Uuid
+  period     SettlementPeriod          @relation(fields: [periodId], references: [id], onDelete: Restrict)
+  decision   SettlementDecisionVersion @relation(fields: [decisionId], references: [id], onDelete: Restrict)
+
+  @@unique([periodId, key])
+  @@map("settlement_decision_head")
+}
+
+model SettlementExceptionCase {
+  id              String                    @id @default(uuid()) @db.Uuid
+  periodId        String                    @db.Uuid
+  key             String
+  decisionId      String                    @db.Uuid
+  code            String
+  status          String
+  currency        String
+  exposureMinor   BigInt
+  dueAt           DateTime                  @db.Timestamptz(3)
+  assignedActorId String?
+  createdAt       DateTime                  @default(now()) @db.Timestamptz(3)
+  updatedAt       DateTime                  @updatedAt @db.Timestamptz(3)
+  period          SettlementPeriod          @relation(fields: [periodId], references: [id], onDelete: Restrict)
+  decision        SettlementDecisionVersion @relation(fields: [decisionId], references: [id], onDelete: Restrict)
+  proposals       SettlementProposal[]
+
+  @@unique([periodId, key])
+  @@index([status, dueAt])
+  @@map("settlement_exception_case")
+}
+
+model SettlementProposal {
+  id              String                    @id @default(uuid()) @db.Uuid
+  caseId          String                    @db.Uuid
+  decisionId      String                    @db.Uuid
+  action          String
+  reason          String
+  proposedBy      String
+  proposalKey     String
+  approvedBy      String?
+  approvedAt      DateTime?                 @db.Timestamptz(3)
+  approvalKey     String?
+  createdAt       DateTime                  @default(now()) @db.Timestamptz(3)
+  exceptionCase   SettlementExceptionCase   @relation(fields: [caseId], references: [id], onDelete: Restrict)
+  decision        SettlementDecisionVersion @relation(fields: [decisionId], references: [id], onDelete: Restrict)
+
+  @@unique([caseId, proposedBy, proposalKey])
+  @@unique([caseId, approvedBy, approvalKey])
+  @@index([caseId, decisionId, action])
+  @@map("settlement_proposal")
+}
+
+model SettlementCloseReport {
+  id             String           @id @default(uuid()) @db.Uuid
+  periodId       String           @db.Uuid
+  runId          String           @db.Uuid
+  actorId        String
+  idempotencyKey String
+  status         String
+  coverage       Boolean
+  totals         Json
+  createdAt      DateTime         @default(now()) @db.Timestamptz(3)
+  period         SettlementPeriod @relation(fields: [periodId], references: [id], onDelete: Restrict)
+  run            SettlementRun    @relation(fields: [runId], references: [id], onDelete: Restrict)
+
+  @@unique([periodId, actorId, idempotencyKey])
+  @@index([periodId, createdAt])
+  @@map("settlement_close_report")
+}
+
+
+enum MerchantPaymentOrderStatus {
+  CAPTURE_PENDING
+  CAPTURED
+  FAILED
+}
+
+enum MerchantPaymentCommandKind {
+  MERCHANT_CAPTURE
+  MERCHANT_REFUND
+  MERCHANT_PAYOUT
+}
+
+enum MerchantPaymentCommandStatus {
+  PENDING
+  ACKNOWLEDGED
+  SETTLED
+  REJECTED
+}
+
+enum MerchantObservationSource {
+  SUBMIT
+  QUERY
+  CALLBACK
+}
+
+enum MerchantObservationDisposition {
+  APPLIED
+  STALE
+  CONFLICT
+}
+
+model MerchantPaymentOrder {
+  id              String                     @id @default(uuid()) @db.Uuid
+  merchantActorId String                     @db.Uuid
+  currency        String                     @db.VarChar(3)
+  amountMinor     BigInt
+  status          MerchantPaymentOrderStatus @default(CAPTURE_PENDING)
+  correlationId   String
+  createdAt       DateTime                   @default(now())
+  commands        MerchantPaymentCommand[]
+
+  @@index([merchantActorId, createdAt])
+  @@map("merchant_payment_order")
+}
+
+model MerchantPaymentCommand {
+  id                  String                       @id @default(uuid()) @db.Uuid
+  orderId             String                       @db.Uuid
+  order               MerchantPaymentOrder         @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  kind                MerchantPaymentCommandKind
+  provider            String
+  reference           String                       @unique
+  contractVersion     String
+  amountMinor         BigInt
+  currency            String                       @db.VarChar(3)
+  providerFeeMinor    BigInt                       @default(0)
+  refundAfterPayout   Boolean                      @default(false)
+  status              MerchantPaymentCommandStatus @default(PENDING)
+  providerEffectiveAt DateTime?
+  createdAt           DateTime                     @default(now())
+  journalEntryId      String?                      @unique @db.Uuid
+  journalEntry        JournalEntry?                @relation(fields: [journalEntryId], references: [id], onDelete: Restrict)
+  observations        MerchantPaymentObservation[]
+  settlementReceipt   MerchantSettlementReceipt?
+
+  @@index([orderId, kind, status])
+  @@index([provider, kind, currency, createdAt])
+  @@index([provider, kind, currency, providerEffectiveAt])
+  @@map("merchant_payment_command")
+}
+
+model MerchantPaymentObservation {
+  id          String                          @id @default(uuid()) @db.Uuid
+  commandId   String                          @db.Uuid
+  command     MerchantPaymentCommand          @relation(fields: [commandId], references: [id], onDelete: Restrict)
+  provider    String
+  eventId     String
+  payloadHash String
+  payload     Json
+  source      MerchantObservationSource
+  status      MerchantPaymentCommandStatus
+  currency    String                          @db.VarChar(3)
+  amountMinor BigInt
+  feeMinor    BigInt
+  effectiveAt DateTime
+  receivedAt  DateTime                        @default(now())
+  processedAt DateTime?
+  disposition MerchantObservationDisposition?
+  conflicts   MerchantPaymentObservationConflict[]
+
+  @@unique([provider, eventId])
+  @@index([processedAt, receivedAt])
+  @@index([commandId, receivedAt])
+  @@map("merchant_payment_observation")
+}
+
+model MerchantPaymentObservationConflict {
+  id                String                      @id @default(uuid()) @db.Uuid
+  observationId     String                      @db.Uuid
+  observation       MerchantPaymentObservation  @relation(fields: [observationId], references: [id], onDelete: Restrict)
+  reportedReference String
+  payloadHash       String
+  payload           Json
+  receivedAt        DateTime                    @default(now())
+
+  @@unique([observationId, payloadHash])
+  @@map("merchant_payment_observation_conflict")
+}
+
+model MerchantSettlementReceipt {
+  id               String                 @id @default(uuid()) @db.Uuid
+  captureCommandId String                 @unique @db.Uuid
+  captureCommand   MerchantPaymentCommand @relation(fields: [captureCommandId], references: [id], onDelete: Restrict)
+  statementRowId   String                 @db.Uuid
+  statementRowIds  String[]               @db.Uuid
+  grossMinor       BigInt
+  feeMinor         BigInt
+  netMinor         BigInt
+  effectiveAt      DateTime
+  recordedAt       DateTime               @default(now())
+  journalEntryId   String                 @unique @db.Uuid
+  journalEntry     JournalEntry           @relation(fields: [journalEntryId], references: [id], onDelete: Restrict)
+
+  @@map("merchant_settlement_receipt")
 }

@@ -11,7 +11,7 @@ import { truncateApplicationTables } from "../support/db";
 import { seedDemoData } from "../support/fixtures";
 import { waitFor } from "../support/wait";
 
-it("reconciles an aged transfer through pg-boss after an application restart", async () => {
+it("reconciles an aged historical transfer through pg-boss after an application restart", async () => {
   const databaseUrl = new URL(process.env.DATABASE_URL ?? "");
   const options = databaseUrl.searchParams.get("options") ?? "";
   databaseUrl.searchParams.set("options", `${options} -c timezone=Asia/Bangkok`.trim());
@@ -65,6 +65,13 @@ it("reconciles an aged transfer through pg-boss after an application restart", a
 
     running = await createTestApp();
     const restartedApp = running;
+    // Retain the provider and ledger evidence but model rows written by the earlier binary.
+    await restartedApp.prisma.$transaction(async (tx) => {
+      const ids = [agedId, freshId, unacknowledgedId];
+      await tx.paymentDispatchAttempt.deleteMany({ where: { dispatch: { intentId: { in: ids } } } });
+      await tx.paymentDispatch.deleteMany({ where: { intentId: { in: ids } } });
+      await tx.transferRequest.updateMany({ where: { id: { in: ids } }, data: { dispatchRequired: false } });
+    });
     const [session] = await restartedApp.prisma.$queryRaw<Array<{ timezone: string }>>`
       SELECT current_setting('TimeZone') AS timezone
     `;

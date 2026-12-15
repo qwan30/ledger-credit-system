@@ -23,6 +23,11 @@ export default tseslint.config(
   ...tseslint.configs.recommendedTypeChecked,
   eslintConfigPrettier,
   {
+    ...tseslint.configs.disableTypeChecked,
+    files: ["scripts/payment-integrity/open-arrival.js"],
+    languageOptions: { globals: { __ENV: "readonly", open: "readonly" } }
+  },
+  {
     files: ["**/*.ts"],
     languageOptions: {
       parserOptions: {

@@ -7,7 +7,7 @@ export function assertCustomerOwnsResource(context: RequestContext, ownerCustome
   }
 }
 
-export function assertAuthenticated(context: RequestContext): void {
+export function assertAuthenticated(context: RequestContext): asserts context is RequestContext & { actor: NonNullable<RequestContext["actor"]> } {
   if (!context.actor) {
     throw new AppException(401, "unauthenticated", "Authentication is required.");
   }

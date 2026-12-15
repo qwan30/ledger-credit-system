@@ -13,23 +13,25 @@ export interface IdempotencyBeginResult {
 
 @Injectable()
 export class IdempotencyService {
+  async lock(tx: Prisma.TransactionClient, operationType: string, key: string): Promise<void> {
+    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${JSON.stringify([operationType, key])}, 0))`;
+  }
+
+  read(tx: Prisma.TransactionClient, operationType: string, key: string) {
+    return tx.idempotencyRecord.findUnique({ where: { operationType_key: { operationType, key } } });
+  }
+
   async begin(
     tx: Prisma.TransactionClient,
     operationType: string,
     key: string,
-    requestHash: string
+    requestHash: string,
+    compatibleRequestHash?: string
   ): Promise<IdempotencyBeginResult> {
-    const existing = await tx.idempotencyRecord.findUnique({
-      where: {
-        operationType_key: {
-          operationType,
-          key
-        }
-      }
-    });
+    const existing = await this.read(tx, operationType, key);
 
     if (existing) {
-      if (existing.requestHash !== requestHash) {
+      if (existing.requestHash !== requestHash && existing.requestHash !== compatibleRequestHash) {
         throw new AppException(409, "idempotency_conflict", "Idempotency key was already used with a different payload.");
       }
 

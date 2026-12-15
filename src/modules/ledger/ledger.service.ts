@@ -22,6 +22,7 @@ export interface PostJournalEntryInput {
   description?: string | undefined;
   correlationId?: string | undefined;
   idempotencyKey?: string | undefined;
+  effectKey?: string | undefined;
   postings: LedgerPostingInput[];
 }
 
@@ -75,6 +76,7 @@ export class LedgerService {
         ...(input.batchRunId ? { batchRunId: input.batchRunId } : {}),
         ...(input.correlationId ? { correlationId: input.correlationId } : {}),
         ...(input.idempotencyKey ? { idempotencyKey: input.idempotencyKey } : {}),
+        ...(input.effectKey ? { effectKey: input.effectKey } : {}),
         ...(input.description ? { description: input.description } : {})
       }
     });

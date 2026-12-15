@@ -15,6 +15,8 @@ tags:
   - name: Ops
   - name: Integrations
   - name: Merchants
+  - name: MerchantPayments
+  - name: Settlement
 paths:
   /health/live:
     get:
@@ -289,6 +291,7 @@ paths:
       operationId: redriveTransfer
       parameters:
         - $ref: "#/components/parameters/TransferRequestId"
+        - $ref: "#/components/parameters/IdempotencyKey"
       responses:
         "202":
           description: Transfer re-drive accepted.
@@ -411,6 +414,8 @@ paths:
     post:
       tags: [Integrations]
       operationId: ingestExternalRailEvent
+      description: Synthetic callbacks use X-Rail-Signature over the canonical observation. Compatibility rails use X-External-Rail-Secret.
+      security: [{ SyntheticRailSignature: [] }, { LegacyRailSecret: [] }]
       parameters:
         - in: path
           name: provider
@@ -419,7 +424,7 @@ paths:
             type: string
         - in: header
           name: X-External-Rail-Secret
-          required: true
+          required: false
           schema:
             type: string
       requestBody:
@@ -436,6 +441,363 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/TransferDetailEnvelope"
+  /merchant-payments:
+    post:
+      tags: [MerchantPayments]
+      operationId: createMerchantPayment
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/MerchantPaymentInput" }
+      responses:
+        "202":
+          description: Accepted and recorded.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/MerchantPaymentMutation" }
+        "401": { $ref: "#/components/responses/ErrorResponse" }
+        "403": { $ref: "#/components/responses/ErrorResponse" }
+        "409": { $ref: "#/components/responses/ErrorResponse" }
+        "422": { $ref: "#/components/responses/ErrorResponse" }
+  /merchant-payments/{orderId}:
+    get:
+      tags: [MerchantPayments]
+      operationId: readMerchantPayment
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { in: path, name: orderId, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200":
+          description: Operation completed.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PaymentEvidence" }
+        "401": { $ref: "#/components/responses/ErrorResponse" }
+        "403": { $ref: "#/components/responses/ErrorResponse" }
+        "409": { $ref: "#/components/responses/ErrorResponse" }
+        "422": { $ref: "#/components/responses/ErrorResponse" }
+  /merchant-payments/{orderId}/refunds:
+    post:
+      tags: [MerchantPayments]
+      operationId: refundMerchantPayment
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { in: path, name: orderId, required: true, schema: { type: string, format: uuid } }
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/MerchantRefundInput" }
+      responses:
+        "202":
+          description: Accepted and recorded.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/MerchantPaymentMutation" }
+        "401": { $ref: "#/components/responses/ErrorResponse" }
+        "403": { $ref: "#/components/responses/ErrorResponse" }
+        "409": { $ref: "#/components/responses/ErrorResponse" }
+        "422": { $ref: "#/components/responses/ErrorResponse" }
+  /merchant-payments/{orderId}/payouts:
+    post:
+      tags: [MerchantPayments]
+      operationId: payoutMerchantPayment
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { in: path, name: orderId, required: true, schema: { type: string, format: uuid } }
+        - $ref: "#/components/parameters/IdempotencyKey"
+      responses:
+        "202":
+          description: Accepted and recorded.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/MerchantPaymentMutation" }
+        "401": { $ref: "#/components/responses/ErrorResponse" }
+        "403": { $ref: "#/components/responses/ErrorResponse" }
+        "409": { $ref: "#/components/responses/ErrorResponse" }
+        "422": { $ref: "#/components/responses/ErrorResponse" }
+  /integrations/merchant-payments/synthetic/events:
+    post:
+      tags: [Integrations]
+      operationId: ingestMerchantRailEvent
+      security: [{ SyntheticRailSignature: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/SyntheticPaymentObservation" }
+      responses:
+        "202":
+          description: Accepted and recorded.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PaymentEvidence" }
+        "401": { $ref: "#/components/responses/ErrorResponse" }
+        "403": { $ref: "#/components/responses/ErrorResponse" }
+        "409": { $ref: "#/components/responses/ErrorResponse" }
+        "422": { $ref: "#/components/responses/ErrorResponse" }
+  /ops/settlement/periods:
+    get:
+      tags: [Settlement]
+      operationId: listSettlementPeriods
+      security: [{ bearerAuth: [] }]
+      description: Accessible to Ops, Admin and Auditor.
+      responses:
+        "200":
+          description: Operation completed.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PaymentEvidenceList" }
+        "401": { $ref: "#/components/responses/ErrorResponse" }
+        "403": { $ref: "#/components/responses/ErrorResponse" }
+        "409": { $ref: "#/components/responses/ErrorResponse" }
+        "422": { $ref: "#/components/responses/ErrorResponse" }
+    post:
+      tags: [Settlement]
+      operationId: registerSettlementPeriod
+      security: [{ bearerAuth: [] }]
+      description: Requires Ops or Admin.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/SettlementPeriodInput" }
+      responses:
+        "200":
+          description: Operation completed.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PaymentEvidence" }
+        "401": { $ref: "#/components/responses/ErrorResponse" }
+        "403": { $ref: "#/components/responses/ErrorResponse" }
+        "409": { $ref: "#/components/responses/ErrorResponse" }
+        "422": { $ref: "#/components/responses/ErrorResponse" }
+  /ops/settlement/periods/{periodId}:
+    get:
+      tags: [Settlement]
+      operationId: readSettlementPeriod
+      security: [{ bearerAuth: [] }]
+      description: Accessible to Ops, Admin and Auditor.
+      parameters:
+        - { in: path, name: periodId, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200":
+          description: Operation completed.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PaymentEvidence" }
+        "401": { $ref: "#/components/responses/ErrorResponse" }
+        "403": { $ref: "#/components/responses/ErrorResponse" }
+        "409": { $ref: "#/components/responses/ErrorResponse" }
+        "422": { $ref: "#/components/responses/ErrorResponse" }
+  /ops/settlement/periods/{periodId}/reconcile:
+    post:
+      tags: [Settlement]
+      operationId: reconcileSettlementPeriod
+      security: [{ bearerAuth: [] }]
+      description: Requires Ops or Admin.
+      parameters:
+        - { in: path, name: periodId, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/SettlementReconcileInput" }
+      responses:
+        "200":
+          description: Operation completed.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PaymentEvidence" }
+        "401": { $ref: "#/components/responses/ErrorResponse" }
+        "403": { $ref: "#/components/responses/ErrorResponse" }
+        "409": { $ref: "#/components/responses/ErrorResponse" }
+        "422": { $ref: "#/components/responses/ErrorResponse" }
+  /ops/settlement/periods/{periodId}/close:
+    post:
+      tags: [Settlement]
+      operationId: closeSettlementPeriod
+      security: [{ bearerAuth: [] }]
+      description: Requires Ops or Admin.
+      parameters:
+        - { in: path, name: periodId, required: true, schema: { type: string, format: uuid } }
+        - $ref: "#/components/parameters/IdempotencyKey"
+      responses:
+        "200":
+          description: Operation completed.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SettlementCloseEnvelope" }
+        "401": { $ref: "#/components/responses/ErrorResponse" }
+        "403": { $ref: "#/components/responses/ErrorResponse" }
+        "409": { $ref: "#/components/responses/ErrorResponse" }
+        "422": { $ref: "#/components/responses/ErrorResponse" }
+  /ops/settlement/statements:
+    post:
+      tags: [Settlement]
+      operationId: importSettlementStatement
+      security: [{ bearerAuth: [] }]
+      description: Requires Ops or Admin.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/SettlementStatementInput" }
+      responses:
+        "200":
+          description: Operation completed.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PaymentEvidence" }
+        "401": { $ref: "#/components/responses/ErrorResponse" }
+        "403": { $ref: "#/components/responses/ErrorResponse" }
+        "409": { $ref: "#/components/responses/ErrorResponse" }
+        "422": { $ref: "#/components/responses/ErrorResponse" }
+  /ops/settlement/timeline:
+    get:
+      tags: [Settlement]
+      operationId: searchSettlementTimeline
+      security: [{ bearerAuth: [] }]
+      description: Accessible to Ops, Admin and Auditor. Exactly one query identifier is required.
+      parameters:
+        - { in: query, name: intentId, schema: { type: string, format: uuid } }
+        - { in: query, name: providerReference, schema: { type: string, maxLength: 160 } }
+        - { in: query, name: statementRowId, schema: { type: string, format: uuid } }
+        - { in: query, name: batchKey, schema: { type: string, maxLength: 160 } }
+      responses:
+        "200":
+          description: Operation completed.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SettlementTimelineEnvelope" }
+        "401": { $ref: "#/components/responses/ErrorResponse" }
+        "403": { $ref: "#/components/responses/ErrorResponse" }
+        "409": { $ref: "#/components/responses/ErrorResponse" }
+        "422": { $ref: "#/components/responses/ErrorResponse" }
+  /ops/settlement/dispatch-review:
+    get:
+      tags: [Settlement]
+      operationId: listDispatchReview
+      security: [{ bearerAuth: [] }]
+      description: Lists up to 100 durable dispatch exceptions, including when there is no settlement period.
+      responses:
+        "200":
+          description: Dispatch exceptions.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PaymentEvidenceList" }
+        "401": { $ref: "#/components/responses/ErrorResponse" }
+        "403": { $ref: "#/components/responses/ErrorResponse" }
+  /ops/settlement/cases:
+    get:
+      tags: [Settlement]
+      operationId: listSettlementCases
+      security: [{ bearerAuth: [] }]
+      description: Accessible to Ops, Admin and Auditor.
+      parameters:
+        - { in: query, name: periodId, schema: { type: string, format: uuid } }
+        - { in: query, name: status, schema: { type: string, enum: [OPEN, HELD, CLOSED] } }
+        - { in: query, name: limit, schema: { type: integer, minimum: 1, maximum: 100, default: 50 } }
+      responses:
+        "200":
+          description: Operation completed.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SettlementCaseListEnvelope" }
+        "401": { $ref: "#/components/responses/ErrorResponse" }
+        "403": { $ref: "#/components/responses/ErrorResponse" }
+        "409": { $ref: "#/components/responses/ErrorResponse" }
+        "422": { $ref: "#/components/responses/ErrorResponse" }
+  /ops/settlement/cases/{caseId}:
+    get:
+      tags: [Settlement]
+      operationId: readSettlementCase
+      security: [{ bearerAuth: [] }]
+      description: Accessible to Ops, Admin and Auditor.
+      parameters:
+        - { in: path, name: caseId, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200":
+          description: Operation completed.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PaymentEvidence" }
+        "401": { $ref: "#/components/responses/ErrorResponse" }
+        "403": { $ref: "#/components/responses/ErrorResponse" }
+        "409": { $ref: "#/components/responses/ErrorResponse" }
+        "422": { $ref: "#/components/responses/ErrorResponse" }
+  /ops/settlement/cases/{caseId}/assign:
+    post:
+      tags: [Settlement]
+      operationId: assignSettlementCase
+      security: [{ bearerAuth: [] }]
+      description: Requires Ops or Admin.
+      parameters:
+        - { in: path, name: caseId, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/SettlementAssignInput" }
+      responses:
+        "200":
+          description: Operation completed.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PaymentEvidence" }
+        "401": { $ref: "#/components/responses/ErrorResponse" }
+        "403": { $ref: "#/components/responses/ErrorResponse" }
+        "409": { $ref: "#/components/responses/ErrorResponse" }
+        "422": { $ref: "#/components/responses/ErrorResponse" }
+  /ops/settlement/cases/{caseId}/proposals:
+    post:
+      tags: [Settlement]
+      operationId: proposeSettlementCaseAction
+      security: [{ bearerAuth: [] }]
+      description: Requires Ops or Admin.
+      parameters:
+        - { in: path, name: caseId, required: true, schema: { type: string, format: uuid } }
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/SettlementProposalInput" }
+      responses:
+        "200":
+          description: Operation completed.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PaymentEvidence" }
+        "401": { $ref: "#/components/responses/ErrorResponse" }
+        "403": { $ref: "#/components/responses/ErrorResponse" }
+        "409": { $ref: "#/components/responses/ErrorResponse" }
+        "422": { $ref: "#/components/responses/ErrorResponse" }
+  /ops/settlement/cases/{caseId}/proposals/{proposalId}/approve:
+    post:
+      tags: [Settlement]
+      operationId: approveSettlementCaseAction
+      security: [{ bearerAuth: [] }]
+      description: Requires Ops or Admin.
+      parameters:
+        - { in: path, name: caseId, required: true, schema: { type: string, format: uuid } }
+        - { in: path, name: proposalId, required: true, schema: { type: string, format: uuid } }
+        - $ref: "#/components/parameters/IdempotencyKey"
+      responses:
+        "200":
+          description: Operation completed.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PaymentEvidence" }
+        "401": { $ref: "#/components/responses/ErrorResponse" }
+        "403": { $ref: "#/components/responses/ErrorResponse" }
+        "409": { $ref: "#/components/responses/ErrorResponse" }
+        "422": { $ref: "#/components/responses/ErrorResponse" }
   /merchants/demo-state:
     get:
       tags: [Merchants]
@@ -615,6 +977,8 @@ paths:
                 $ref: "#/components/schemas/MerchantDemoStateEnvelope"
 components:
   securitySchemes:
+    SyntheticRailSignature: { type: apiKey, in: header, name: X-Rail-Signature }
+    LegacyRailSecret: { type: apiKey, in: header, name: X-External-Rail-Secret }
     bearerAuth:
       type: http
       scheme: bearer
@@ -682,6 +1046,192 @@ components:
           schema:
             $ref: "#/components/schemas/ErrorEnvelope"
   schemas:
+    MinorUnitsText:
+      type: string
+      pattern: '^(0|[1-9][0-9]{0,18})$'
+    TransferResponseAmount:
+      type: object
+      properties:
+        currency: { type: string, pattern: '^[A-Z]{3}$' }
+        amountMinor: { $ref: "#/components/schemas/MinorUnitsText" }
+        minorUnits: { type: integer, maximum: 9007199254740991, description: Present for legacy clients when exactly representable. }
+      required: [currency, amountMinor]
+    MerchantPaymentInput:
+      type: object
+      additionalProperties: false
+      properties:
+        amountMinor: { type: string, pattern: '^[1-9][0-9]{0,17}$' }
+        currency: { type: string, pattern: '^[A-Z]{3}$' }
+      required: [amountMinor, currency]
+    MerchantRefundInput:
+      type: object
+      additionalProperties: false
+      properties:
+        amountMinor: { type: string, pattern: '^[1-9][0-9]{0,17}$' }
+      required: [amountMinor]
+    MerchantPaymentMutation:
+      type: object
+      required: [data]
+      properties:
+        data:
+          type: object
+          required: [orderId, status, command]
+          properties:
+            orderId: { type: string, format: uuid }
+            status: { type: string }
+            command:
+              type: object
+              required: [id, kind, reference, status, amountMinor, currency, providerFeeMinor]
+              properties:
+                id: { type: string, format: uuid }
+                kind: { type: string, enum: [MERCHANT_CAPTURE, MERCHANT_REFUND, MERCHANT_PAYOUT] }
+                reference: { type: string }
+                status: { type: string }
+                amountMinor: { $ref: "#/components/schemas/MinorUnitsText" }
+                currency: { type: string }
+                providerFeeMinor: { $ref: "#/components/schemas/MinorUnitsText" }
+    SyntheticPaymentObservation:
+      type: object
+      additionalProperties: false
+      required: [status, reference, eventId, amountMinor, currency, feeMinor, effectiveAt]
+      properties:
+        status: { type: string, enum: [ACKNOWLEDGED, SETTLED, REJECTED] }
+        reference: { type: string, maxLength: 128 }
+        eventId: { type: string, maxLength: 128 }
+        amountMinor: { type: string, pattern: '^[1-9][0-9]{0,17}$' }
+        currency: { type: string, pattern: '^[A-Z]{3}$' }
+        feeMinor: { $ref: "#/components/schemas/MinorUnitsText" }
+        effectiveAt: { type: string, format: date-time }
+    SettlementPeriodInput:
+      type: object
+      additionalProperties: false
+      required: [provider, kind, currency, startAt, cutoffAt]
+      properties:
+        provider: { type: string, maxLength: 64 }
+        kind: { type: string, enum: [TRANSFER, MERCHANT_CAPTURE, MERCHANT_REFUND, MERCHANT_PAYOUT] }
+        currency: { type: string, pattern: '^[A-Z]{3}$' }
+        startAt: { type: string, format: date-time }
+        cutoffAt: { type: string, format: date-time }
+    SettlementStatementInput:
+      type: object
+      additionalProperties: false
+      required: [periodId, sourceFileId, sourceLabel, schemaVersion, complete, control, rows]
+      properties:
+        periodId: { type: string, format: uuid }
+        sourceFileId: { type: string, maxLength: 160 }
+        sourceChecksum: { type: string, pattern: '^[a-f0-9]{64}$' }
+        sourceLabel: { type: string, enum: [synthetic, authorized-sandbox] }
+        schemaVersion: { type: integer, const: 1 }
+        replacesStatementId: { type: string, format: uuid }
+        complete: { type: boolean }
+        control:
+          type: object
+          additionalProperties: false
+          required: [rowCount, grossMinor, feeMinor, netMinor]
+          properties:
+            rowCount: { type: integer, minimum: 0, maximum: 2000 }
+            grossMinor: { $ref: "#/components/schemas/MinorUnitsText" }
+            feeMinor: { $ref: "#/components/schemas/MinorUnitsText" }
+            netMinor: { $ref: "#/components/schemas/MinorUnitsText" }
+        rows:
+          type: array
+          maxItems: 2000
+          items:
+            type: object
+            additionalProperties: false
+            required: [externalRowId, currency, grossMinor, feeMinor, netMinor, effectiveAt]
+            properties:
+              externalRowId: { type: string, maxLength: 160 }
+              reference: { type: string, maxLength: 160 }
+              batchKey: { type: string, maxLength: 160 }
+              currency: { type: string, pattern: '^[A-Z]{3}$' }
+              grossMinor: { $ref: "#/components/schemas/MinorUnitsText" }
+              feeMinor: { $ref: "#/components/schemas/MinorUnitsText" }
+              netMinor: { $ref: "#/components/schemas/MinorUnitsText" }
+              effectiveAt: { type: string, format: date-time }
+    SettlementReconcileInput:
+      type: object
+      additionalProperties: false
+      properties:
+        mode: { type: string, enum: [INCREMENTAL, FULL], default: INCREMENTAL }
+    SettlementAssignInput:
+      type: object
+      additionalProperties: false
+      required: [assignedActorId, reason]
+      properties:
+        assignedActorId: { type: [string, 'null'], format: uuid }
+        reason: { type: string, minLength: 5, maxLength: 500 }
+    SettlementProposalInput:
+      type: object
+      additionalProperties: false
+      required: [action, reason]
+      properties:
+        action: { type: string, enum: [APPROVE_HOLD, REDRIVE] }
+        reason: { type: string, minLength: 5, maxLength: 500 }
+    PaymentEvidence:
+      type: object
+      required: [data]
+      properties:
+        data: { type: object, additionalProperties: true }
+    PaymentEvidenceList:
+      type: object
+      required: [data]
+      properties:
+        data: { type: array, items: { type: object, additionalProperties: true } }
+    SettlementCloseEnvelope:
+      type: object
+      required: [data]
+      properties:
+        data:
+          type: object
+          required: [id, periodId, runId, coverage, status, totals, createdAt]
+          properties:
+            id: { type: string, format: uuid }
+            periodId: { type: string, format: uuid }
+            runId: { type: string, format: uuid }
+            coverage: { type: boolean }
+            status: { type: string, enum: [INCOMPLETE, CLOSED_WITH_HOLDS, CLOSED_CLEAR] }
+            totals: { type: object, additionalProperties: true }
+            createdAt: { type: string, format: date-time }
+    SettlementCaseListEnvelope:
+      type: object
+      required: [data]
+      properties:
+        data:
+          type: object
+          required: [cases, exposureByCurrency]
+          properties:
+            cases: { type: array, items: { type: object, additionalProperties: true } }
+            exposureByCurrency:
+              type: array
+              items:
+                type: object
+                required: [currency, exposureMinor]
+                properties:
+                  currency: { type: string }
+                  exposureMinor: { $ref: "#/components/schemas/MinorUnitsText" }
+    SettlementTimelineEnvelope:
+      type: object
+      required: [data]
+      properties:
+        data:
+          type: object
+          required: [intents, rows, decisions, timeline, evidenceLimit]
+          properties:
+            intents: { type: array, items: { type: object, additionalProperties: true } }
+            rows: { type: array, items: { type: object, additionalProperties: true } }
+            decisions: { type: array, items: { type: object, additionalProperties: true } }
+            timeline:
+              type: array
+              items:
+                type: object
+                required: [id, intentId, at, event]
+                properties:
+                  id: { type: string }
+                  intentId: { type: [string, 'null'], format: uuid }
+                  at: { type: string, format: date-time }
+                  event: { type: string }
+            evidenceLimit: { type: integer }
     StatusEnvelope:
       type: object
       properties:
@@ -917,7 +1467,7 @@ components:
             status:
               type: string
             amount:
-              $ref: "#/components/schemas/Money"
+              $ref: "#/components/schemas/TransferResponseAmount"
             sourceAccountId:
               type: string
               format: uuid

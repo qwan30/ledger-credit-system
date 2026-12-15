@@ -14,7 +14,10 @@ import { CreditModule } from "@/modules/credit/credit.module";
 import { HealthModule } from "@/modules/health/health.module";
 import { LedgerModule } from "@/modules/ledger/ledger.module";
 import { MerchantsModule } from "@/modules/merchants/merchants.module";
+import { MerchantPaymentsModule } from "@/modules/merchant-payments/merchant-payments.module";
 import { OpsModule } from "@/modules/ops/ops.module";
+import { PaymentDispatchModule } from "@/modules/payment-dispatch/payment-dispatch.module";
+import { SettlementModule } from "@/modules/settlement/settlement.module";
 import { TransfersModule } from "@/modules/transfers/transfers.module";
 
 function validateAppConfig(rawConfig: Record<string, unknown>) {
@@ -49,6 +52,7 @@ function validateAppConfig(rawConfig: Record<string, unknown>) {
             "req.headers.authorization",
             "req.headers.cookie",
             "req.headers['x-external-rail-secret']",
+            "req.headers['x-rail-signature']",
             "res.headers['set-cookie']"
           ],
           censor: "[REDACTED]"
@@ -57,6 +61,7 @@ function validateAppConfig(rawConfig: Record<string, unknown>) {
     }),
     PrismaModule,
     JobsModule,
+    PaymentDispatchModule,
     AuthModule,
     AuditModule,
     LedgerModule,
@@ -66,7 +71,9 @@ function validateAppConfig(rawConfig: Record<string, unknown>) {
     CreditModule,
     BatchModule,
     OpsModule,
-    MerchantsModule
+    MerchantsModule,
+    MerchantPaymentsModule,
+    SettlementModule
   ]
 })
 export class AppModule {}

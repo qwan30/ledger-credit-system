@@ -12,6 +12,7 @@ export const demoData = {
   savingsAccountId: "498640a4-7f59-4f48-8def-e86791ce9192",
   cashLedgerAccountId: "d1ca53fd-75eb-4b8a-9e6d-a4054631d90d",
   clearingLedgerAccountId: "a112f304-e9b0-4f81-a0d2-b90eac97d73d",
+  externalSettlementLedgerAccountId: "58346c39-f576-4f33-85b7-96785ec5188e",
   interestRevenueLedgerAccountId: "ae6d42ea-2b34-4db6-b7c1-681435e3b197"
 } as const;
 
@@ -126,6 +127,22 @@ export async function seedBaseData(prisma: SeedDb): Promise<SeedResult> {
       normalBalanceDirection: "CREDIT"
     }
   });
+
+  const settlementAccount = await prisma.ledgerAccount.findFirst({
+    where: { category: "EXTERNAL_SETTLEMENT", currency: "USD", accountId: null }
+  });
+  if (!settlementAccount) {
+    await prisma.ledgerAccount.upsert({
+      where: { id: demoData.externalSettlementLedgerAccountId },
+      update: {},
+      create: {
+        id: demoData.externalSettlementLedgerAccountId,
+        category: "EXTERNAL_SETTLEMENT",
+        currency: "USD",
+        normalBalanceDirection: "CREDIT"
+      }
+    });
+  }
 
   await prisma.balanceProjection.upsert({
     where: { accountId: checkingAccount.id },

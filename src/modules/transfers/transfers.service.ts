@@ -1,4 +1,6 @@
 import { Inject, Injectable } from "@nestjs/common";
+import type { Prisma } from "@prisma/client";
+import { randomUUID } from "node:crypto";
 
 import { assertAuthenticated, assertCustomerOwnsResource } from "@/common/auth/authorization";
 import { AppConfigService } from "@/common/config/app-config.service";
@@ -11,15 +13,14 @@ import { PrismaService } from "@/common/prisma/prisma.service";
 import { lockAccountsForUpdate } from "@/common/prisma/row-locks";
 import { AuditService } from "@/modules/audit/audit.service";
 import { ExternalRailRegistry } from "@/modules/transfers/external-rail.registry";
-import { ExternalRailService } from "@/modules/transfers/external-rail.service";
 import { LedgerService } from "@/modules/ledger/ledger.service";
+import { PaymentDispatchService } from "@/modules/payment-dispatch/payment-dispatch.service";
 import { mapTransferResponse } from "@/modules/transfers/transfer-response.mapper";
 import type { CreateTransferRequest } from "@/modules/transfers/transfers.schemas";
 
 interface TransferMutationResult {
   statusCode: number;
   body: unknown;
-  enqueueTransferId?: string;
 }
 
 @Injectable()
@@ -31,13 +32,13 @@ export class TransfersService {
     @Inject(AuditService) private readonly auditService: AuditService,
     @Inject(IdempotencyService) private readonly idempotencyService: IdempotencyService,
     @Inject(ExternalRailRegistry) private readonly externalRailRegistry: ExternalRailRegistry,
-    @Inject(ExternalRailService) private readonly externalRailService: ExternalRailService
+    @Inject(PaymentDispatchService) private readonly dispatch: PaymentDispatchService
   ) {}
 
   async createTransfer(input: CreateTransferRequest, context: RequestContext) {
     assertAuthenticated(context);
 
-    if (!context.idempotencyKey) {
+    if (!context.idempotencyKey || context.idempotencyKey.length > 128) {
       throw new AppException(400, "missing_idempotency_key", "Idempotency-Key header is required.");
     }
 
@@ -54,14 +55,34 @@ export class TransfersService {
 
     const idempotencyKey = context.idempotencyKey;
     const correlationId = context.correlationId;
-    const requestHash = hashRequestPayload(input);
-    const externalRailProvider =
+    const actorScope = `${context.actor.actorType}:${context.actor.actorId}`;
+    const adapter =
       input.destination.type === "EXTERNAL_BANK"
-        ? this.externalRailRegistry.get(input.destination.provider ?? this.config.externalRailDefaultProvider).provider
+        ? this.externalRailRegistry.get(input.destination.provider ?? this.config.externalRailDefaultProvider)
         : null;
+    const externalRailProvider = adapter?.provider ?? null;
+    const amount = Money.fromMinorUnits(input.amount.currency, input.amount.minorUnits);
+    if (amount.minorUnits <= 0n || amount.minorUnits > 999_999_999_999_999_999n) {
+      throw new AppException(422, "invalid_amount", "Transfer amount is outside the supported minor-unit range.");
+    }
+    const normalized = { ...input, amount: amount.toWireString() };
+    let compatibleRequestHash: string | undefined;
+    if (input.destination.type === "EXTERNAL_BANK" && externalRailProvider) {
+      const { type, bankCode, accountNumber, accountName } = input.destination;
+      const provider = externalRailProvider;
+      normalized.destination = { type, provider, bankCode, accountNumber, accountName };
+      compatibleRequestHash = hashRequestPayload({
+        ...normalized, destination: { type, bankCode, accountNumber, accountName, provider }
+      });
+    }
+    const requestHash = hashRequestPayload(normalized);
+    const operation = `transfer.create:${actorScope}`;
 
     const transactionalResult = await this.prisma.$transaction<TransferMutationResult>(async (tx) => {
-      const idempotency = await this.idempotencyService.begin(tx, "transfer.create", idempotencyKey, requestHash);
+      await this.idempotencyService.lock(tx, operation, idempotencyKey);
+      const legacy = await this.findLegacyReplay(tx, context.actor, idempotencyKey, hashRequestPayload(input));
+      if (legacy) return legacy;
+      const idempotency = await this.idempotencyService.begin(tx, operation, idempotencyKey, requestHash, compatibleRequestHash);
 
       if (idempotency.replay) {
         return {
@@ -98,31 +119,35 @@ export class TransfersService {
         throw new AppException(422, "currency_mismatch", "Transfer currency must match the source account currency.");
       }
 
-      const amount = Money.fromMinorUnits(input.amount.currency, input.amount.minorUnits);
-      if (amount.minorUnits <= 0n) {
-        throw new AppException(422, "invalid_amount", "Transfer amount must be positive.");
-      }
-
       const currentBalance = sourceAccount.balanceProjection?.currentMinor ?? 0n;
       if (currentBalance < amount.minorUnits) {
         throw new AppException(422, "insufficient_funds", "Source account does not have sufficient balance.");
       }
 
       const transferType = input.destination.type === "INTERNAL_ACCOUNT" ? "INTERNAL" : "INTERBANK";
+      const transferId = randomUUID();
+      const resolvedExternalRailProvider = externalRailProvider ?? this.config.externalRailDefaultProvider;
+      const externalReference = transferType === "INTERBANK"
+        ? `${resolvedExternalRailProvider.replace(/[^a-z0-9]+/g, "_")}_${transferId}`
+        : null;
       const transfer = await tx.transferRequest.create({
         data: {
+          id: transferId,
           transferType,
-          status: "RECEIVED",
+          status: transferType === "INTERBANK" ? "PENDING_EXTERNAL" : "RECEIVED",
           sourceAccountId: sourceAccount.id,
           amountMinor: amount.minorUnits,
           currency: amount.currency,
           idempotencyKey,
+          idempotencyActorScope: actorScope,
           requestHash,
           correlationId,
           ...(input.destination.type === "INTERNAL_ACCOUNT"
             ? { destinationAccountId: input.destination.accountId }
             : {
-                externalRailProvider,
+                externalRailProvider: resolvedExternalRailProvider,
+                externalReference,
+                dispatchRequired: true,
                 destinationExternalBankCode: input.destination.bankCode,
                 destinationExternalAccountNumber: input.destination.accountNumber,
                 destinationExternalAccountName: input.destination.accountName
@@ -130,14 +155,11 @@ export class TransfersService {
         }
       });
 
-      await tx.transferRequest.update({
-        where: { id: transfer.id },
-        data: {
-          status: "VALIDATED"
-        }
-      });
-
       if (input.destination.type === "INTERNAL_ACCOUNT") {
+        await tx.transferRequest.update({
+          where: { id: transfer.id },
+          data: { status: "VALIDATED" }
+        });
         const destinationAccount = await tx.account.findUnique({
           where: { id: input.destination.accountId },
           include: { ledgerAccount: true }
@@ -217,24 +239,14 @@ export class TransfersService {
         };
       }
 
-      const resolvedExternalRailProvider = externalRailProvider ?? this.config.externalRailDefaultProvider;
       const clearingLedgerAccount = await this.ledgerService.findSystemLedgerAccount(tx, "CLEARING", amount.currency);
-      const providerReferencePrefix = resolvedExternalRailProvider.replace(/[^a-z0-9]+/g, "_");
-      const externalReference = `${providerReferencePrefix}_${transfer.id}`;
-
-      await tx.transferRequest.update({
-        where: { id: transfer.id },
-        data: {
-          status: "PENDING_EXTERNAL",
-          externalRailProvider: resolvedExternalRailProvider,
-          externalReference
-        }
-      });
+      if (!externalReference) throw new Error("Interbank transfer requires a provider reference.");
 
       await this.ledgerService.postJournalEntry(tx, {
         transferRequestId: transfer.id,
         effectiveAt: new Date(),
         sourceOperationType: "INTERBANK_TRANSFER_INITIATED",
+        effectKey: `transfer:${transfer.id}:initiated`,
         description: input.purpose,
         correlationId,
         idempotencyKey,
@@ -258,11 +270,15 @@ export class TransfersService {
           provider: resolvedExternalRailProvider,
           providerEventId: `${transfer.id}:submitted`,
           eventType: "SUBMITTED",
-          payload: {
-            externalReference,
-            destination: input.destination
-          }
+          payload: { externalReference }
         }
+      });
+      await this.dispatch.enqueue(tx, {
+        intentId: transfer.id,
+        kind: "TRANSFER",
+        provider: resolvedExternalRailProvider,
+        reference: externalReference,
+        contractVersion: adapter?.contractVersion ?? "local-v1"
       });
 
       const responseBody = {
@@ -293,19 +309,36 @@ export class TransfersService {
 
       return {
         statusCode: 202,
-        body: responseBody,
-        enqueueTransferId: transfer.id
+        body: responseBody
       };
     });
-
-    if (transactionalResult.enqueueTransferId) {
-      await this.externalRailService.enqueueTransferSubmission(transactionalResult.enqueueTransferId);
-    }
 
     return {
       statusCode: transactionalResult.statusCode,
       body: transactionalResult.body
     };
+  }
+
+  private async findLegacyReplay(
+    tx: Prisma.TransactionClient,
+    actor: NonNullable<RequestContext["actor"]>,
+    key: string,
+    legacyHash: string
+  ): Promise<TransferMutationResult | null> {
+    const record = await this.idempotencyService.read(tx, "transfer.create", key);
+    if (!record?.resourceId || record.resourceType !== "transfer_request") return null;
+    const owned = await tx.auditEvent.findFirst({
+      where: { resourceId: record.resourceId, resourceType: "transfer_request", actionType: "transfer.created" },
+      select: { actorId: true, actorType: true }
+    });
+    if (owned?.actorId !== actor.actorId || owned.actorType !== actor.actorType) return null;
+    if (legacyHash !== record.requestHash) {
+      throw new AppException(409, "idempotency_conflict", "Idempotency key was already used with a different payload.");
+    }
+    if (!record.responseStatusCode || !record.responseBody) {
+      throw new AppException(409, "idempotency_in_progress", "A request with this idempotency key is still in progress.");
+    }
+    return { statusCode: record.responseStatusCode, body: record.responseBody };
   }
 
   async getTransferById(transferRequestId: string, context: RequestContext) {

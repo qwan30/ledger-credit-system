@@ -2,6 +2,7 @@
 
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { hashRequestPayload } from "@/common/idempotency/hash-request";
 import { ExternalRailSimulatorService } from "@/modules/transfers/external-rail-simulator.service";
 
 import { createTestApp, type TestApp } from "../support/create-test-app";
@@ -18,7 +19,7 @@ describe("transfer flows", () => {
 
   beforeAll(async () => {
     testApp = await createTestApp();
-  });
+  }, 120_000);
 
   beforeEach(async () => {
     await truncateApplicationTables(testApp.prisma);
@@ -97,6 +98,53 @@ describe("transfer flows", () => {
       }
     });
     expect(transferJournalEntries).toBe(1);
+  });
+
+  it.each([true, false])("replays the default rail with explicit provider first = %s", async (explicitFirst) => {
+    const key = "transfer-default-provider-" + String(explicitFirst);
+    const submit = (explicit: boolean) => testApp.request.post("/api/v1/transfers")
+      .set("Authorization", customerAuthorization).set("Idempotency-Key", key)
+      .send({
+        sourceAccountId: seeded.checkingAccountId,
+        destination: {
+          type: "EXTERNAL_BANK", ...(explicit ? { provider: "simulator" } : {}),
+          bankCode: "BANK01", accountNumber: "12345678", accountName: "Receiver"
+        },
+        amount: { currency: "USD", minorUnits: explicit ? "101" : 101 }
+      });
+    const first = await submit(explicitFirst);
+    expect(first.status).toBe(202);
+    const retry = await submit(!explicitFirst);
+    expect(retry.status).toBe(202);
+    expect(retry.body.data).toEqual(first.body.data);
+    expect(await testApp.prisma.transferRequest.count({ where: { idempotencyKey: key } })).toBe(1);
+  });
+
+  it("replays the earlier provider-last hash only for the same bank destination", async () => {
+    const key = "transfer-previous-provider-order";
+    const original = {
+      sourceAccountId: seeded.checkingAccountId,
+      destination: {
+        type: "EXTERNAL_BANK", bankCode: "BANK01", accountNumber: "12345678",
+        accountName: "Receiver", provider: "simulator"
+      },
+      amount: { currency: "USD", minorUnits: "101" }
+    };
+    const submit = (accountNumber: string) => testApp.request.post("/api/v1/transfers")
+      .set("Authorization", customerAuthorization).set("Idempotency-Key", key)
+      .send({ ...original, destination: { ...original.destination, accountNumber } });
+    const first = await submit("12345678");
+    expect(first.status).toBe(202);
+    const previous = await testApp.prisma.idempotencyRecord.updateMany({
+      where: { key },
+      data: { requestHash: hashRequestPayload({ ...original, amount: { currency: "USD", amountMinor: "101" } }) }
+    });
+    expect(previous.count).toBe(1);
+    const replay = await submit("12345678");
+    expect(replay.status).toBe(202);
+    expect(replay.body.data).toEqual(first.body.data);
+    expect((await submit("87654321")).status).toBe(409);
+    expect(await testApp.prisma.transferRequest.count({ where: { idempotencyKey: key } })).toBe(1);
   });
 
   it("replays the original transfer response and blocks conflicting payload reuse", async () => {
@@ -269,6 +317,7 @@ describe("transfer flows", () => {
         amount: { currency: "USD", minorUnits: 4_000 }
       });
     expect(created.status).toBe(202);
+    await waitFor(() => Promise.resolve(dropTerminalDelivery.mock.calls.length), (count) => count === 1);
     expect(dropTerminalDelivery).toHaveBeenCalledTimes(1);
     dropTerminalDelivery.mockRestore();
     const transferRequestId: string = created.body.data.transferRequestId;
@@ -358,7 +407,7 @@ describe("transfer flows", () => {
       entry.actionType === (finalStatus === "SETTLED" ? "transfer.settled" : "transfer.compensated")
     )).toHaveLength(1);
     expect(recordedActions).toContainEqual(expect.objectContaining({
-      actionType: "transfer.external_outcome_ignored",
+      actionType: "transfer.external_outcome_conflict",
       metadata: expect.objectContaining({ providerEventId: "out-of-order-outcome", currentStatus: finalStatus })
     }));
 
