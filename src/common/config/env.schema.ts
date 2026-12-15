@@ -30,6 +30,12 @@ export const envSchema = z.object({
   RATE_LIMIT_WINDOW_MS: numericString.default("60000"),
   EXTERNAL_RAIL_DEFAULT_PROVIDER: z.string().trim().min(1).default("simulator"),
   EXTERNAL_RAIL_CALLBACK_SECRET: z.string().trim().min(8).default("callback-secret"),
+  EXTERNAL_RAIL_RECONCILIATION_MIN_AGE_SECONDS: z.coerce.number().int().min(1).max(86_400).default(300),
+  PAYMENT_DISPATCH_PAUSED: z.enum(["true", "false"]).default("false").transform((value) => value === "true"),
+  PAYMENT_RAIL_SIMULATOR_URL: z.string().url().optional(),
+  PAYMENT_RAIL_SIMULATOR_TOKEN: z.string().min(16).optional(),
+  PAYMENT_RAIL_SIMULATOR_CONTRACT: z.enum(["synthetic-no-dedup-v1", "synthetic-dedup-24h-v1"])
+    .default("synthetic-no-dedup-v1"),
   EXTERNAL_SIMULATOR_SETTLEMENT_DELAY_MS: numericString.default("250"),
   INTEREST_RATE_BPS: numericString.default("250"),
   AUTH_ACCESS_TTL_SECONDS: numericString.default("900"),
@@ -41,7 +47,17 @@ export const envSchema = z.object({
   AUTH_OIDC_JWKS_URI: z.string().trim().url().optional(),
   AUTH_OIDC_AUDIENCE: z.string().trim().min(1).optional(),
   CORS_ALLOWED_ORIGINS: z.string().trim().optional()
-});
+}).refine(
+  (config) => config.NODE_ENV !== "production" || config.EXTERNAL_RAIL_CALLBACK_SECRET.length >= 32,
+  {
+    path: ["EXTERNAL_RAIL_CALLBACK_SECRET"],
+    message: "Configure an external rail callback secret of at least 32 characters in production."
+  }
+).refine(
+  (config) => Boolean(config.PAYMENT_RAIL_SIMULATOR_URL) === Boolean(config.PAYMENT_RAIL_SIMULATOR_TOKEN) &&
+    (config.EXTERNAL_RAIL_DEFAULT_PROVIDER !== "synthetic" || Boolean(config.PAYMENT_RAIL_SIMULATOR_URL)),
+  { path: ["PAYMENT_RAIL_SIMULATOR_URL"], message: "The synthetic rail requires both a loopback URL and a token." }
+);
 
 export type AppEnvironment = z.infer<typeof envSchema>;
 

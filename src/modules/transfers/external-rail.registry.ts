@@ -4,6 +4,7 @@ import { AppException } from "@/common/errors/app-exception";
 import type { ExternalRailAdapter } from "@/modules/transfers/external-rail.adapter";
 import { ExternalRailMockBankService } from "@/modules/transfers/external-rail-mock-bank.service";
 import { ExternalRailSimulatorService } from "@/modules/transfers/external-rail-simulator.service";
+import { ExternalRailSyntheticService } from "@/modules/transfers/external-rail-synthetic.service";
 
 @Injectable()
 export class ExternalRailRegistry {
@@ -13,10 +14,13 @@ export class ExternalRailRegistry {
     @Inject(ExternalRailSimulatorService)
     externalRailSimulatorService: ExternalRailSimulatorService,
     @Inject(ExternalRailMockBankService)
-    externalRailMockBankService: ExternalRailMockBankService
+    externalRailMockBankService: ExternalRailMockBankService,
+    @Inject(ExternalRailSyntheticService)
+    synthetic?: ExternalRailSyntheticService
   ) {
     this.adapters = new Map(
-      [externalRailSimulatorService, externalRailMockBankService].map((adapter) => [adapter.provider, adapter])
+      [externalRailSimulatorService, externalRailMockBankService, ...(synthetic?.enabled ? [synthetic] : [])]
+        .map((adapter) => [adapter.provider, adapter])
     );
   }
 

@@ -5,6 +5,7 @@ export const minorUnitsInputSchema = z.union([
   z
     .string()
     .trim()
+    .max(20)
     .regex(/^-?\d+$/, "Minor units string must contain only integer digits.")
 ]);
 

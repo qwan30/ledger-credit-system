@@ -35,4 +35,21 @@ describe("validateEnvironment", () => {
       })
     ).toThrow();
   });
+
+  it("requires an explicit production callback secret with at least 32 characters", () => {
+    const production = {
+      NODE_ENV: "production",
+      DATABASE_URL: "postgresql://localhost/ledger",
+      JWT_SECRET: "example-jwt-secret",
+      SUPPORTED_CURRENCIES: "USD",
+      BUSINESS_TIMEZONE: "UTC",
+      CLOSE_WINDOW_CRON: "0 0 * * *"
+    };
+    expect(() => validateEnvironment(production)).toThrow(/EXTERNAL_RAIL_CALLBACK_SECRET/);
+    expect(() => validateEnvironment({ ...production, EXTERNAL_RAIL_CALLBACK_SECRET: "callback-secret" }))
+      .toThrow(/EXTERNAL_RAIL_CALLBACK_SECRET/);
+    const localFixtureSecret = "fixture-only-production-format-secret";
+    expect(validateEnvironment({ ...production, EXTERNAL_RAIL_CALLBACK_SECRET: localFixtureSecret }))
+      .toMatchObject({ EXTERNAL_RAIL_CALLBACK_SECRET: localFixtureSecret });
+  });
 });

@@ -65,6 +65,8 @@ describe("TransfersService", () => {
         recordInTransaction
       } as never,
       {
+        lock: vi.fn().mockResolvedValue(undefined),
+        read: vi.fn().mockResolvedValue(null),
         begin: vi.fn().mockResolvedValue({ recordId: "idem-record-1" }),
         complete
       } as never,
@@ -72,7 +74,7 @@ describe("TransfersService", () => {
         get: vi.fn()
       } as never,
       {
-        enqueueTransferSubmission: vi.fn()
+        enqueue: vi.fn()
       } as never
     );
 
@@ -106,9 +108,10 @@ describe("TransfersService", () => {
     });
   });
 
-  it("creates an external transfer and enqueues async settlement", async () => {
+  it("records an external transfer with dispatch work in its transaction", async () => {
     const publish = vi.fn().mockResolvedValue(undefined);
     const transferUpdate = vi.fn().mockResolvedValue({});
+    const create = vi.fn(({ data }: { data: { id: string; externalReference: string } }) => Promise.resolve(data));
     const tx = {
       account: {
         findUnique: vi.fn().mockResolvedValue({
@@ -121,9 +124,7 @@ describe("TransfersService", () => {
         })
       },
       transferRequest: {
-        create: vi.fn().mockResolvedValue({
-          id: "transfer-2"
-        }),
+        create,
         update: transferUpdate
       },
       externalTransferEvent: {
@@ -148,6 +149,8 @@ describe("TransfersService", () => {
         recordInTransaction: vi.fn().mockResolvedValue(undefined)
       } as never,
       {
+        lock: vi.fn().mockResolvedValue(undefined),
+        read: vi.fn().mockResolvedValue(null),
         begin: vi.fn().mockResolvedValue({ recordId: "idem-record-2" }),
         complete: vi.fn().mockResolvedValue(undefined)
       } as never,
@@ -155,7 +158,7 @@ describe("TransfersService", () => {
         get: registryGet
       } as never,
       {
-        enqueueTransferSubmission: publish
+        enqueue: publish
       } as never
     );
 
@@ -178,20 +181,18 @@ describe("TransfersService", () => {
     );
 
     expect(registryGet).toHaveBeenCalledWith("mock-bank");
-    expect(transferUpdate).toHaveBeenCalledWith(
-      expect.objectContaining({
-        where: { id: "transfer-2" },
-        data: expect.objectContaining({
-          externalRailProvider: "mock-bank"
-        })
-      })
-    );
-    expect(publish).toHaveBeenCalledWith("transfer-2");
+    expect(transferUpdate).not.toHaveBeenCalled();
+    const intent = create.mock.calls[0]![0].data;
+    expect(intent).toMatchObject({ id: expect.any(String), externalRailProvider: "mock-bank",
+      status: "PENDING_EXTERNAL", externalReference: `mock_bank_${intent.id}` });
+    expect(publish).toHaveBeenCalledWith(tx, expect.objectContaining({
+      intentId: intent.id, kind: "TRANSFER", provider: "mock-bank", reference: intent.externalReference
+    }));
     expect(result).toEqual({
       statusCode: 202,
       body: {
         data: {
-          transferRequestId: "transfer-2",
+          transferRequestId: intent.id,
           status: "PENDING_EXTERNAL",
           correlationId: "corr-1"
         }
@@ -210,6 +211,8 @@ describe("TransfersService", () => {
       {} as never,
       {} as never,
       {
+        lock: vi.fn().mockResolvedValue(undefined),
+        read: vi.fn().mockResolvedValue(null),
         begin: vi.fn().mockResolvedValue({
           replay: {
             statusCode: 200,
@@ -225,7 +228,7 @@ describe("TransfersService", () => {
         get: vi.fn()
       } as never,
       {
-        enqueueTransferSubmission: vi.fn()
+        enqueue: vi.fn()
       } as never
     );
 
@@ -428,11 +431,13 @@ describe("TransfersService", () => {
       { postJournalEntry: vi.fn().mockResolvedValue(undefined) } as never,
       { recordInTransaction: vi.fn().mockResolvedValue(undefined) } as never,
       {
+        lock: vi.fn().mockResolvedValue(undefined),
+        read: vi.fn().mockResolvedValue(null),
         begin: vi.fn().mockResolvedValue({ recordId: "idem-lock-1" }),
         complete: vi.fn().mockResolvedValue(undefined)
       } as never,
       { get: vi.fn() } as never,
-      { enqueueTransferSubmission: vi.fn() } as never
+      { enqueue: vi.fn() } as never
     );
 
     await service.createTransfer(

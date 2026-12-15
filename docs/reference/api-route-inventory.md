@@ -16,3 +16,8 @@
 | Batch | `GET /api/v1/batch-runs/:batchRunId` | `src/modules/batch/batch.controller.ts` |
 | Ops | `GET /api/v1/ops/transfers/:transferRequestId`, `GET /api/v1/ops/transfers/:transferRequestId/external-events`, `GET /api/v1/ops/audit-events`, `POST /api/v1/ops/batch-runs/:batchRunId/retry`, `POST /api/v1/ops/transfers/:transferRequestId/redrive`, `POST /api/v1/ops/transfers/:transferRequestId/reconcile`, `POST /api/v1/ops/credit-assessments/:creditAssessmentId/approve`, `POST /api/v1/ops/credit-assessments/:creditAssessmentId/reject` | `src/modules/ops/ops.controller.ts` |
 | Web auth proxy | `POST /api/auth/login`, `POST /api/auth/logout`, `GET /api/auth/session` | `apps/web/src/app/api/auth/*/route.ts` |
+| Reconciliation evidence | `GET /api/v1/ops/transfers/:transferRequestId/reconciliation-evidence` | `src/modules/ops/ops-reconciliation.controller.ts` |
+| Merchant payments | Create and read an order, request refund or payout under `/api/v1/merchant-payments` | `src/modules/merchant-payments/merchant-payments.controller.ts` |
+| Merchant provider callback | `POST /api/v1/integrations/merchant-payments/synthetic/events` | `src/modules/merchant-payments/merchant-payments.controller.ts` |
+| Settlement Ops | Period registration, statement import, reconcile, close, case workflow, and evidence lookup under `/api/v1/ops/settlement` | `src/modules/settlement/settlement.controller.ts` |
+| Settlement Web | `/ops/login`, `/ops/settlement` | `apps/web/src/app/ops/` |

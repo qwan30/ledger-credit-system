@@ -29,6 +29,17 @@ Errors are normalized through the global HTTP exception filter. Client code shou
 | Batch | `GET /api/v1/batch-runs/:batchRunId` | Authenticated operational read | Not required | `src/modules/batch/batch.controller.ts` |
 | Ops | `GET /api/v1/ops/transfers/:transferRequestId`, `GET /api/v1/ops/transfers/:transferRequestId/external-events`, `GET /api/v1/ops/audit-events`, `POST /api/v1/ops/batch-runs/:batchRunId/retry`, `POST /api/v1/ops/transfers/:transferRequestId/redrive`, `POST /api/v1/ops/transfers/:transferRequestId/reconcile`, `POST /api/v1/ops/credit-assessments/:creditAssessmentId/approve`, `POST /api/v1/ops/credit-assessments/:creditAssessmentId/reject` | OPS, AUDITOR, and ADMIN class-level access with route-specific action expectations | Not required by current route docs | `src/modules/ops/ops.controller.ts` |
 | Web auth proxy | `POST /api/auth/login`, `POST /api/auth/logout`, `GET /api/auth/session` | Next.js proxy/session routes | Not required | `apps/web/src/app/api/auth/*/route.ts` |
+| Reconciliation evidence | `GET /api/v1/ops/transfers/:transferRequestId/reconciliation-evidence` | OPS, AUDITOR, or ADMIN | Read-only | `src/modules/ops/ops-reconciliation.controller.ts` |
+
+## Interbank Reconciliation Evidence
+
+The NestJS endpoint returns the committed transfer state, provider events, journal entries with postings, and transfer audit actions from one read-only PostgreSQL snapshot. Amounts use integer minor-unit strings. The response omits account numbers, beneficiary names, provider payloads, and audit metadata.
+
+Each history includes up to 50 entries, newest first. The `truncated` flags identify longer histories. The provider acknowledgement and any contradictory terminal event are looked up across the complete history for the transfer's provider. An acknowledgement confirms receipt only. `decisionCode` and `nextCheck` describe what an operator can verify using the resolved provider and the transfer's provider reference when available.
+
+Use an operator bearer token. The endpoint returns `401` for missing or invalid credentials, `403` for an unauthorized role, `422` for an invalid UUID, and `404` for an unknown or internal transfer. Successful responses carry `Cache-Control: no-store`.
+
+For local inspection, run `npx tsx scripts/inspect-reconciliation.ts <transfer-uuid>` with the same database and default rail configuration as the API.
 
 ## Request Envelope Notes
 
