@@ -1,0 +1,427 @@
+{
+  "model": "gemini-nano-banana-3",
+  "openRouterModel": "google/gemini-nano-banana-3",
+  "outputRoot": "apps/web/public/riverside-assets",
+  "references": {
+    "roles": "C:/Users/NITRO/.codex/worktrees/ledger-ops-game/ledger-credit-system/apps/web/public/ledger-game/bank-roles.png",
+    "lanPortrait": "apps/web/public/riverside-assets/portraits/bank-role-merchant-lan.png",
+    "neighborhood": "C:/Users/NITRO/.codex/worktrees/ledger-ops-game/ledger-credit-system/tools/ledger-asset-pipeline/bank-concept/neighborhood.png",
+    "streetProps": "C:/Users/NITRO/.codex/worktrees/ledger-ops-game/ledger-credit-system/tools/ledger-asset-pipeline/bank-concept/street-props.png"
+  },
+  "assets": [
+    {
+      "id": "lineup-merchant-social",
+      "group": "characters",
+      "out": "characters/lineup-merchant-social.png",
+      "refs": ["roles", "lanPortrait"],
+      "aspectRatio": "3:2",
+      "imageSize": "2K",
+      "background": "opaque",
+      "prompt": "Match the exact stylized 3D matte clay low-poly character lineup art style, lighting, facial proportions, and plain warm off-white studio background (#f7f0e4) of the reference images. Straight horizontal lineup of FIVE clearly separated full-body Vietnamese adult characters, equal scale, slight three-quarter front view, arms slightly relaxed away from torso, generous horizontal padding, full feet visible, no text or labels: (1) Cô Lan matching the portrait reference — cream blouse, terracotta apron (#c06247), dark navy trousers, woven bamboo conical hat behind shoulders, wicker produce basket on hip; (2) An hero customer — jade-teal zip jacket (#2d8c7f), cream tee, charcoal pants, sleek dark commuter backpack; (3) Friend A — warm ochre casual bomber jacket (#c78d4a), terracotta baseball cap, slate-blue jeans, sneakers; (4) Friend B — dark bob hair, dusty rose cardigan (#b56975), cream top, dark trousers, small tan crossbody bag; (5) Friend C — round glasses, sky-blue short-sleeve button shirt (#4a7fa3), khaki chinos, holding small smartphone."
+    },
+    {
+      "id": "lineup-ecosystem-staff",
+      "group": "characters",
+      "out": "characters/lineup-ecosystem-staff.png",
+      "refs": ["roles"],
+      "aspectRatio": "3:2",
+      "imageSize": "2K",
+      "background": "opaque",
+      "prompt": "Match the exact stylized 3D matte clay low-poly character lineup art style, lighting, facial proportions, and plain warm off-white studio background (#f7f0e4) of the reference image. Straight horizontal lineup of FOUR clearly separated full-body Vietnamese adult characters, equal scale, slight three-quarter front view, generous horizontal padding, full feet visible, no text or labels: (1) Financial Guide / RAG Tour Guide — woman with high bun, off-white utility jacket with jade-teal sleeves (#2a7c78), teal lanyard badge, holding slim digital tablet; (2) Café Barista — young man with espresso brown cap (#4e3629), cream rolled-sleeve shirt, espresso canvas apron (#593b2b), holding iced coffee cup; (3) Biller / Utility Specialist — man in steel-blue uniform overshirt (#355c82) with shoulder stripe, dark slate trousers, holding tan clipboard folder; (4) Support / Help Desk Specialist — woman with dark bob, jade-teal polo (#2f948b), copper nametag, lightweight single-ear headset."
+    },
+    {
+      "id": "lineup-partners-bot",
+      "group": "characters",
+      "out": "characters/lineup-partners-bot.png",
+      "refs": ["roles"],
+      "aspectRatio": "3:2",
+      "imageSize": "2K",
+      "background": "opaque",
+      "prompt": "Match the exact stylized 3D matte clay low-poly character lineup art style, lighting, facial proportions, and plain warm off-white studio background (#f7f0e4) of the reference image. Straight horizontal lineup of FOUR clearly separated stylized 3D figures, generous horizontal padding, slight three-quarter front view, no text or labels: (1) Postpaid & Loan Partner Specialist — woman with low bun, deep burgundy tailored blazer (#663249) with gold trim, ivory blouse, holding tan credit folder; (2) Túi Thần Tài Asset Partner Specialist — woman with high bun, rich emerald tailored blazer (#266855) with gold lapel trim and nametag, forest trousers; (3) Insurer Claims Specialist — man with rectangular glasses, dark navy tailored blazer (#35496b), pale sky shirt, ID badge, holding claim dossier; (4) Reconciliation & Risk Inspection Bot — hovering stylized low-poly coastal fintech inspection drone in deep navy (#1b364a), jade-teal thruster cowlings (#2e8b84), warm brass trim (#e0b354), glowing cyan visor (#5ef2e6)."
+    },
+    {
+      "id": "lineup-queue-customers",
+      "group": "characters",
+      "out": "characters/lineup-queue-customers.png",
+      "refs": ["roles"],
+      "aspectRatio": "3:2",
+      "imageSize": "2K",
+      "background": "opaque",
+      "prompt": "Match the exact stylized 3D matte clay low-poly character lineup art style, lighting, facial proportions, and plain warm off-white studio background (#f7f0e4) of the reference image. Straight horizontal lineup of THREE clearly separated full-body Vietnamese neighborhood customer NPCs, equal scale, slight three-quarter front view, generous padding, full feet visible, no text: (1) Older Vietnamese uncle with silver-streaked hair, sage-green collared shirt (#5d7c6f), warm taupe trousers, holding folded queue ticket; (2) Young office woman with ponytail, warm mustard cardigan (#d6a95c), navy midi skirt, sneakers, shoulder tote; (3) University student man with slate-indigo hoodie (#4b5c78), charcoal trousers, canvas tote bag."
+    },
+    {
+      "id": "riverside-v3-cutaway-hero",
+      "group": "concepts",
+      "out": "concepts/riverside-v3-cutaway-hero.png",
+      "refs": ["neighborhood"],
+      "aspectRatio": "16:9",
+      "imageSize": "2K",
+      "background": "opaque",
+      "prompt": "Evolve the reference isometric cutaway neighborhood concept into Riverside Fintech Lab v3, keeping its exact editorial scale-model stylized low-poly Vietnamese coastal city aesthetic, restrained jade, navy, limestone, oak, and warm sunlight palette. Inside the sunlit center cutaway lobby: curved glowing cyan Financial Mirror kiosk on left wall, illuminated split-panel Evidence Wall on right wall, KYC biometric kiosk near entry, digital Queue Board, two Teller Counters with green/cyan open lights and QR standees. Three distinct back offices: Partner Products Studio with 4 color-coded booths, Payment Rail Ops Lab with dark server racks and cyan graphs, Incident Control Room with semicircular Virtual Clock console and 4-column Evaluation Arena wall. Exterior: covered ATM pavilion, Cô Lan market produce stall with terracotta awning and QR standee, Coastal Café corner with umbrella tables, Park picnic table with Group Fund goal board, Travel bus stop with sleek ivory-and-jade coastal shuttle bus, turquoise canal behind block. No HUD overlays or garbled text."
+    },
+    {
+      "id": "props-lobby-teller-kit",
+      "group": "concepts",
+      "out": "concepts/props-lobby-teller-kit.png",
+      "refs": ["streetProps"],
+      "aspectRatio": "16:9",
+      "imageSize": "2K",
+      "background": "opaque",
+      "prompt": "Match the exact stylized low-poly 3D game prop sheet aesthetic, beveled clay rendering, warm daylight, and clean warm cream-peach neutral background (no skyline, no text or labels) of the reference prop sheet. Arrange FIVE physically separate isometric 3D interior props with generous margins and discrete bases: (1) Evidence Wall architectural museum display in limestone, navy, brass trim with emerald and cyan-gold glowing glass panels; (2) Financial Mirror curved vertical navy-and-brass glass kiosk with glowing cyan cashflow chart and 3 floating branch cards; (3) KYC & Consent biometric standing terminal with jade verification ring and tap pad; (4) Modern oak-and-limestone Teller Counter with glass divider, POS terminal, QR payment standee, and green open indicator light; (5) Sleek navy Digital Queue Display Board paired with compact ticket dispenser."
+    },
+    {
+      "id": "props-neighborhood-kit",
+      "group": "concepts",
+      "out": "concepts/props-neighborhood-kit.png",
+      "refs": ["streetProps"],
+      "aspectRatio": "16:9",
+      "imageSize": "2K",
+      "background": "opaque",
+      "prompt": "Match the exact stylized low-poly 3D game prop sheet aesthetic, beveled clay rendering, warm daylight, and plain warm cream-peach studio background (no text, no skyline, no labels) of the reference prop sheet. Arrange FIVE physically separate isometric 3D neighborhood props with generous margins: (1) Cô Lan Vietnamese market produce stall with terracotta-and-cream awning, woven baskets of limes, mangoes, dragon fruit, plus tabletop POS and navy/jade QR standee; (2) Coastal Café corner espresso cart with bronze coffee machine, A-frame board, and round bistro table with striped umbrella and two jade chairs; (3) Park oak picnic table with jade metal legs paired with wooden Group Fund progress board; (4) Travel Mini App navy-and-jade booking kiosk with cyan map screen and departure shelter; (5) Compact ivory-and-jade Vietnamese electric coastal shuttle minibus with brass trim."
+    },
+    {
+      "id": "props-partner-ops-kit",
+      "group": "concepts",
+      "out": "concepts/props-partner-ops-kit.png",
+      "refs": ["streetProps"],
+      "aspectRatio": "16:9",
+      "imageSize": "2K",
+      "background": "opaque",
+      "prompt": "Match the exact stylized low-poly 3D game prop sheet aesthetic, beveled clay rendering, warm daylight, and plain warm cream-peach studio background (no text, no labels) of the reference prop sheet. Arrange FOUR physically separate isometric 3D lab props with generous margins: (1) Partner Products Studio curved oak-and-navy desk with four glowing icon holo-tablets (amber postpaid, purple loan, emerald coin pouch, crimson insurance shield); (2) Payment Rail twin navy server racks with brass bevels, glowing cyan fiber channels, and angled node-graph monitor; (3) Incident Control Room semicircular navy desk with prominent brass-and-cyan Virtual Clock dial ring and three green/amber/coral fault-injector toggle levers; (4) Wide curved dark-navy 4-column AI Evaluation Arena display wall with emerald, amber, cyan, and lavender top bars and geometric bar charts."
+    },
+    {
+      "id": "lookdev-four-modes",
+      "group": "concepts",
+      "out": "concepts/lookdev-four-modes.png",
+      "refs": ["neighborhood"],
+      "aspectRatio": "16:9",
+      "imageSize": "2K",
+      "background": "opaque",
+      "prompt": "Clean 2x2 four-panel lookdev reference grid showing the EXACT same isometric cutaway Riverside Fintech Lab architectural block from the reference image in four distinct visual lighting/shader modes, separated by thin dark dividers, NO text overlays: Top-Left Visitor Mode in bright warm Vietnamese coastal morning sunlight; Top-Right X-ray Developer Mode with architecture dimmed into deep midnight blueprint indigo and bright glowing cyan/jade/gold animated energy beams arcing between ATM, Teller, Market, and Ops room with floating node beacons; Bottom-Left Ops Incident Lab Mode in tense warm amber dusk lighting with pulsing coral-red and amber alert rings over Payment Ops and dashed paused callback arc; Bottom-Right Future Digital Twin Mode in cool twilight indigo-cyan with translucent glowing cyan-and-violet holographic ghost figures and branching timeline arcs radiating from the Lobby Financial Mirror."
+    },
+    {
+      "id": "tex-terrazzo",
+      "group": "textures",
+      "out": "textures/tex-terrazzo.png",
+      "aspectRatio": "1:1",
+      "imageSize": "1K",
+      "background": "opaque",
+      "prompt": "Seamless tileable top-down orthographic stylized PBR albedo texture for an architectural Vietnamese bank lobby floor: warm cream limestone terrazzo (#efe5d2) with subtle hand-painted jade-teal, ochre, and warm sand stone aggregate flecks and delicate thin brass-tinted 4x4 tile grout seams. Completely flat even diffuse lighting, zero shadows, zero perspective distortion, game-ready repeatable edges."
+    },
+    {
+      "id": "tex-asphalt",
+      "group": "textures",
+      "out": "textures/tex-asphalt.png",
+      "aspectRatio": "1:1",
+      "imageSize": "1K",
+      "background": "opaque",
+      "prompt": "Seamless tileable top-down orthographic stylized PBR albedo texture for a clean isometric city game street: cool slate-blue-grey asphalt (#465763) with subtle hand-painted matte mineral grain and gentle editorial wear, matching stylized low-poly Vietnamese urban art direction. Flat even lighting, zero shadows, zero lane markings, repeatable seamless edges."
+    },
+    {
+      "id": "tex-wood-oak",
+      "group": "textures",
+      "out": "textures/tex-wood-oak.png",
+      "aspectRatio": "1:1",
+      "imageSize": "1K",
+      "background": "opaque",
+      "prompt": "Seamless tileable top-down orthographic stylized PBR albedo texture: warm honey-oak architectural wood planks (#b37c52) with subtle clean hand-painted wood grain and crisp horizontal plank seams for stylized teller desks and café furniture. Flat even diffuse lighting, zero specular glare, repeatable seamless edges."
+    },
+    {
+      "id": "tex-water-canal",
+      "group": "textures",
+      "out": "textures/tex-water-canal.png",
+      "aspectRatio": "1:1",
+      "imageSize": "1K",
+      "background": "opaque",
+      "prompt": "Seamless tileable top-down orthographic stylized PBR albedo texture: calm tropical Vietnamese coastal canal water in restrained jade-teal (#367b82) with soft hand-painted turquoise caustics and delicate light-mint ripple lines. Flat even lighting, zero perspective, clean game-ready seamless edges."
+    },
+    {
+      "id": "tex-plaza-paver",
+      "group": "textures",
+      "out": "textures/tex-plaza-paver.png",
+      "aspectRatio": "1:1",
+      "imageSize": "1K",
+      "background": "opaque",
+      "prompt": "Seamless tileable top-down orthographic stylized PBR albedo texture: warm coastal sandstone courtyard interlocking paving tiles (#e4d7c1) with subtle tone variation and soft stylized beveled joints matching an editorial low-poly architectural scale model. Flat even lighting, zero harsh shadows, repeatable seamless edges."
+    },
+    {
+      "id": "tex-limestone-wall",
+      "group": "textures",
+      "out": "textures/tex-limestone-wall.png",
+      "aspectRatio": "1:1",
+      "imageSize": "1K",
+      "background": "opaque",
+      "prompt": "Seamless tileable front-facing orthographic stylized PBR albedo texture: warm architectural cream-limestone ashlar cladding blocks (#eadbc3) with subtle hand-painted stone pores and crisp staggered recessed panel joints matching modern coastal Vietnamese civic architecture. Flat even lighting, repeatable seamless edges."
+    },
+    {
+      "id": "screen-financial-mirror",
+      "group": "screens",
+      "out": "screens/screen-financial-mirror.png",
+      "aspectRatio": "16:9",
+      "imageSize": "2K",
+      "background": "opaque",
+      "prompt": "Flat front-facing futuristic fintech kiosk UI screen graphic (no 3D bezel, fills full frame): dark midnight-navy glass dashboard (#091b2b) titled 'FINANCIAL MIRROR | DIGITAL TWIN' in crisp clean cyan sans-serif typography, subtle subtitle 'SIMULATED FUTURE · CANONICAL LEDGER UNTOUCHED', three sleek translucent cards side by side: red-accent 'BRANCH A: PAY NOW (FAIL)', emerald-accent 'BRANCH B: PARTIAL 500K (PASS)', cyan-accent 'BRANCH C: DEFER (PASS)', and a glowing smooth multi-line daily balance forecast chart underneath. Crisp studio UI design, high legibility."
+    },
+    {
+      "id": "screen-evidence-wall",
+      "group": "screens",
+      "out": "screens/screen-evidence-wall.png",
+      "aspectRatio": "16:9",
+      "imageSize": "2K",
+      "background": "opaque",
+      "prompt": "Flat front-facing museum exhibit wall display graphic (fills full frame): deep slate-navy architectural infographic (#0e2234) titled 'RIVERSIDE EVIDENCE WALL', cleanly split into two refined columns with thin brass divider: left emerald-accent card 'VERIFIED PUBLIC BEHAVIOR' with clean icons for Wallet, QR Pay, Group Fund, Bills, Partner Services; right gold-and-cyan card 'SIMULATOR ARCHITECTURE' with clean diagram nodes for Double-Entry Ledger, Digital Twin Branches, Approval Policy Gate, and AI Eval Arena. Ultra-crisp editorial fintech typography."
+    },
+    {
+      "id": "screen-ops-topology",
+      "group": "screens",
+      "out": "screens/screen-ops-topology.png",
+      "aspectRatio": "16:9",
+      "imageSize": "2K",
+      "background": "opaque",
+      "prompt": "Flat front-facing X-ray payment operations telemetry display (fills full frame): dark blueprint navy (#0b1a29) titled 'PAYMENT RAIL & RECONCILIATION LAB', featuring four glowing connected hexagonal pipeline nodes left-to-right: green 'LEDGER', cyan 'OUTBOX', amber 'PROVIDER TIMEOUT', coral 'RECONCILIATION' linked by luminous data stream lines, plus a sleek bottom invariant status bar with green checkmarks and waveform sparklines. High-contrast crisp engineering UI."
+    },
+    {
+      "id": "screen-arena-4col",
+      "group": "screens",
+      "out": "screens/screen-arena-4col.png",
+      "aspectRatio": "16:9",
+      "imageSize": "2K",
+      "background": "opaque",
+      "prompt": "Flat front-facing analytical benchmark wall screen (fills full frame): dark navy (#0a1826) titled 'AI AGENT EVALUATION ARENA' in brushed gold, displaying four crisp vertical comparison columns side by side: emerald 'A: RULE-ONLY', amber 'B: LLM-ONLY', cyan 'C: JEV + RULES', lavender 'D: HYBRID', each with sleek horizontal safety/latency/cost progress bars, zero-unauthorized-execution shield indicator, and clean replay badge. Crisp editorial engineering UI."
+    },
+    {
+      "id": "screen-atm",
+      "group": "screens",
+      "out": "screens/screen-atm.png",
+      "aspectRatio": "1:1",
+      "imageSize": "1K",
+      "background": "opaque",
+      "prompt": "Flat front-facing sleek fintech ATM & Wallet Kiosk touchscreen UI (fills full frame): deep coastal navy (#0c2033) with clean header 'RIVERSIDE WALLET', glowing emerald balance display card '4,500,000 VND', linked bank chip badge, two crisp tactile action buttons 'TOP-UP WALLET' (cyan) and 'RECEIPT' (gold), and subtle double-entry shield footer. Modern minimalist UI design."
+    },
+    {
+      "id": "screen-qr-standee",
+      "group": "screens",
+      "out": "screens/screen-qr-standee.png",
+      "aspectRatio": "1:1",
+      "imageSize": "1K",
+      "background": "opaque",
+      "prompt": "Flat front-facing clean tabletop Vietnamese merchant QR payment standee graphic (fills full frame): warm ivory cream background (#f4efe4) with deep navy rounded top header banner 'QR THANH TOÁN' in clean white typography, centered crisp stylized geometric navy-and-jade QR code emblem with subtle coastal wave mark in center, and jade-teal footer pill 'RIVERSIDE SANDBOX'. Crisp print-ready vector aesthetic."
+    },
+    {
+      "id": "mode-visitor",
+      "group": "icons",
+      "out": "ui/icons/mode-visitor.png",
+      "aspectRatio": "1:1",
+      "imageSize": "1K",
+      "background": "transparent",
+      "prompt": "Stylized 3D-beveled fintech simulation game UI icon on pure transparent background: Visitor Mode brass-and-jade compass emblem over a stylized coastal archway, deep navy (#102334), jade teal (#2e8b84), warm gold (#e0b354), crisp edges, centered with small margin, zero drop shadow, zero white outline, no text."
+    },
+    {
+      "id": "mode-xray",
+      "group": "icons",
+      "out": "ui/icons/mode-xray.png",
+      "aspectRatio": "1:1",
+      "imageSize": "1K",
+      "background": "transparent",
+      "prompt": "Stylized 3D-beveled fintech simulation game UI icon on pure transparent background: X-ray Developer Mode glowing cyan wireframe cube with luminous internal data nodes and circuit lines, deep navy (#102334) and bright cyan (#49ecfd), crisp silhouette edges, zero drop shadow, zero white outline, no text."
+    },
+    {
+      "id": "mode-ops",
+      "group": "icons",
+      "out": "ui/icons/mode-ops.png",
+      "aspectRatio": "1:1",
+      "imageSize": "1K",
+      "background": "transparent",
+      "prompt": "Stylized 3D-beveled fintech simulation game UI icon on pure transparent background: Ops Incident Lab Mode amber-and-coral warning beacon pulse around a navy server shield with clock gear accent, crisp silhouette edges, zero drop shadow, zero white outline, no text."
+    },
+    {
+      "id": "mode-future",
+      "group": "icons",
+      "out": "ui/icons/mode-future.png",
+      "aspectRatio": "1:1",
+      "imageSize": "1K",
+      "background": "transparent",
+      "prompt": "Stylized 3D-beveled fintech simulation game UI icon on pure transparent background: Future Digital Twin Overlay Mode luminous violet-and-cyan branching holographic timeline prism with three glowing trajectory paths, crisp edges, zero drop shadow, zero white outline, no text."
+    },
+    {
+      "id": "persp-customer",
+      "group": "icons",
+      "out": "ui/icons/persp-customer.png",
+      "aspectRatio": "1:1",
+      "imageSize": "1K",
+      "background": "transparent",
+      "prompt": "Stylized 3D-beveled fintech game UI icon on pure transparent background: Customer Perspective rounded friendly stylized human silhouette emblem paired with a small jade wallet badge (#2e8b84), deep navy and warm ivory, crisp silhouette edges, zero drop shadow, no text."
+    },
+    {
+      "id": "persp-merchant",
+      "group": "icons",
+      "out": "ui/icons/persp-merchant.png",
+      "aspectRatio": "1:1",
+      "imageSize": "1K",
+      "background": "transparent",
+      "prompt": "Stylized 3D-beveled fintech game UI icon on pure transparent background: Merchant Perspective charming stylized terracotta-and-cream striped market shop awning storefront emblem (#c06247) with small brass coin detail, crisp edges, zero drop shadow, no text."
+    },
+    {
+      "id": "persp-provider",
+      "group": "icons",
+      "out": "ui/icons/persp-provider.png",
+      "aspectRatio": "1:1",
+      "imageSize": "1K",
+      "background": "transparent",
+      "prompt": "Stylized 3D-beveled fintech game UI icon on pure transparent background: Payment Provider Perspective stylized steel-navy cloud gateway node with twin brushed-gold bidirectional transfer arrows, crisp edges, zero drop shadow, no text."
+    },
+    {
+      "id": "persp-ops",
+      "group": "icons",
+      "out": "ui/icons/persp-ops.png",
+      "aspectRatio": "1:1",
+      "imageSize": "1K",
+      "background": "transparent",
+      "prompt": "Stylized 3D-beveled fintech game UI icon on pure transparent background: Operations Perspective sleek navy telemetry radar dial with glowing jade checkmark sweep and brass rim, crisp edges, zero drop shadow, no text."
+    },
+    {
+      "id": "persp-dev",
+      "group": "icons",
+      "out": "ui/icons/persp-dev.png",
+      "aspectRatio": "1:1",
+      "imageSize": "1K",
+      "background": "transparent",
+      "prompt": "Stylized 3D-beveled fintech game UI icon on pure transparent background: Developer Perspective sleek navy terminal window tile with luminous cyan code angle brackets symbol, crisp edges, zero drop shadow, no text."
+    },
+    {
+      "id": "dom-wallet",
+      "group": "icons",
+      "out": "ui/icons/dom-wallet.png",
+      "aspectRatio": "1:1",
+      "imageSize": "1K",
+      "background": "transparent",
+      "prompt": "Stylized 3D-beveled fintech game UI icon on pure transparent background: Digital Wallet sleek jade-teal leather-style wallet with brushed gold clasp and subtle cyan card peeking out, crisp edges, zero drop shadow, no text."
+    },
+    {
+      "id": "dom-bank-link",
+      "group": "icons",
+      "out": "ui/icons/dom-bank-link.png",
+      "aspectRatio": "1:1",
+      "imageSize": "1K",
+      "background": "transparent",
+      "prompt": "Stylized 3D-beveled fintech game UI icon on pure transparent background: Bank Link stylized warm limestone and navy bank column facade joined by a gleaming jade chain link emblem, crisp edges, zero drop shadow, no text."
+    },
+    {
+      "id": "dom-qr",
+      "group": "icons",
+      "out": "ui/icons/dom-qr.png",
+      "aspectRatio": "1:1",
+      "imageSize": "1K",
+      "background": "transparent",
+      "prompt": "Stylized 3D-beveled fintech game UI icon on pure transparent background: QR Payment crisp rounded navy scanner corner brackets framing a stylized jade-and-ivory geometric QR pattern with glowing cyan scan beam, crisp edges, zero drop shadow, no text."
+    },
+    {
+      "id": "dom-bill",
+      "group": "icons",
+      "out": "ui/icons/dom-bill.png",
+      "aspectRatio": "1:1",
+      "imageSize": "1K",
+      "background": "transparent",
+      "prompt": "Stylized 3D-beveled fintech game UI icon on pure transparent background: Utility Bill ivory paper receipt sheet with warm gold lightning bolt and water drop emblems, navy accent trim, crisp edges, zero drop shadow, no text."
+    },
+    {
+      "id": "dom-group-fund",
+      "group": "icons",
+      "out": "ui/icons/dom-group-fund.png",
+      "aspectRatio": "1:1",
+      "imageSize": "1K",
+      "background": "transparent",
+      "prompt": "Stylized 3D-beveled fintech game UI icon on pure transparent background: Group Fund three friendly overlapping stylized emerald and jade circular tokens orbiting a shared warm gold piggy-vault jar, crisp edges, zero drop shadow, no text."
+    },
+    {
+      "id": "dom-postpaid",
+      "group": "icons",
+      "out": "ui/icons/dom-postpaid.png",
+      "aspectRatio": "1:1",
+      "imageSize": "1K",
+      "background": "transparent",
+      "prompt": "Stylized 3D-beveled fintech game UI icon on pure transparent background: Postpaid Credit sleek deep burgundy and brushed gold smart credit card with subtle circular calendar clock badge, crisp edges, zero drop shadow, no text."
+    },
+    {
+      "id": "dom-loan",
+      "group": "icons",
+      "out": "ui/icons/dom-loan.png",
+      "aspectRatio": "1:1",
+      "imageSize": "1K",
+      "background": "transparent",
+      "prompt": "Stylized 3D-beveled fintech game UI icon on pure transparent background: Partner Loan sleek plum-and-ivory signed contract dossier with a warm brass approval seal stamp, crisp edges, zero drop shadow, no text."
+    },
+    {
+      "id": "dom-thantai",
+      "group": "icons",
+      "out": "ui/icons/dom-thantai.png",
+      "aspectRatio": "1:1",
+      "imageSize": "1K",
+      "background": "transparent",
+      "prompt": "Stylized 3D-beveled fintech game UI icon on pure transparent background: Túi Thần Tài Savings emerald silk prosperity pouch tied with brushed gold cord and glowing golden coin rising gently above it, crisp edges, zero drop shadow, no text."
+    },
+    {
+      "id": "dom-insurance",
+      "group": "icons",
+      "out": "ui/icons/dom-insurance.png",
+      "aspectRatio": "1:1",
+      "imageSize": "1K",
+      "background": "transparent",
+      "prompt": "Stylized 3D-beveled fintech game UI icon on pure transparent background: Insurance Protection refined coral-and-navy heraldic shield emblem with a warm ivory umbrella-plus-check mark motif, crisp edges, zero drop shadow, no text."
+    },
+    {
+      "id": "dom-travel",
+      "group": "icons",
+      "out": "ui/icons/dom-travel.png",
+      "aspectRatio": "1:1",
+      "imageSize": "1K",
+      "background": "transparent",
+      "prompt": "Stylized 3D-beveled fintech game UI icon on pure transparent background: Travel Mini App coastal sky-blue boarding pass ticket paired with a miniature jade-and-ivory shuttle bus emblem, crisp edges, zero drop shadow, no text."
+    },
+    {
+      "id": "status-approval",
+      "group": "icons",
+      "out": "ui/icons/status-approval.png",
+      "aspectRatio": "1:1",
+      "imageSize": "1K",
+      "background": "transparent",
+      "prompt": "Stylized 3D-beveled fintech game UI icon on pure transparent background: Trusted Approval Shield glowing emerald-green translucent security shield with crisp white verified checkmark and gold border, crisp edges, zero drop shadow, no text."
+    },
+    {
+      "id": "status-unknown",
+      "group": "icons",
+      "out": "ui/icons/status-unknown.png",
+      "aspectRatio": "1:1",
+      "imageSize": "1K",
+      "background": "transparent",
+      "prompt": "Stylized 3D-beveled fintech game UI icon on pure transparent background: Unknown Timeout Status warm amber-gold hourglass and subtle question-mark beacon inside a beveled navy badge, crisp edges, zero drop shadow, no text."
+    },
+    {
+      "id": "status-locked",
+      "group": "icons",
+      "out": "ui/icons/status-locked.png",
+      "aspectRatio": "1:1",
+      "imageSize": "1K",
+      "background": "transparent",
+      "prompt": "Stylized 3D-beveled fintech game UI icon on pure transparent background: Locked / Revoked Policy Gate solid coral-red and brushed-steel padlock emblem, crisp silhouette edges, zero drop shadow, no text."
+    },
+    {
+      "id": "status-reconcile",
+      "group": "icons",
+      "out": "ui/icons/status-reconcile.png",
+      "aspectRatio": "1:1",
+      "imageSize": "1K",
+      "background": "transparent",
+      "prompt": "Stylized 3D-beveled fintech game UI icon on pure transparent background: Ledger Reconciliation twin balanced brushed-gold scale pans orbiting a luminous cyan sync arrows ring, crisp edges, zero drop shadow, no text."
+    },
+    {
+      "id": "status-tingting",
+      "group": "icons",
+      "out": "ui/icons/status-tingting.png",
+      "aspectRatio": "1:1",
+      "imageSize": "1K",
+      "background": "transparent",
+      "prompt": "Stylized 3D-beveled fintech game UI icon on pure transparent background: Payment Success Ting-Ting gleaming brushed gold bell with radiating emerald-mint chime soundwave arcs and two tiny golden sparkles, crisp edges, zero drop shadow, no text."
+    }
+  ]
+}

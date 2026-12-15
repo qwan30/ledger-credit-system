@@ -1,0 +1,1539 @@
+{
+  "schema_version": "1.0",
+  "project": "Riverside Fintech Lab v3",
+  "blender_version": "5.2.3 LTS",
+  "summary": {
+    "total_glb_assets": 43,
+    "total_2d_and_audio_assets": 72,
+    "verification_failures": []
+  },
+  "glb_assets": [
+    {
+      "file": "bank-avatar-analyst.glb",
+      "bytes": 258616,
+      "sha256": "05e1beceffc1222f13c019a0ccc726ab74b1901a8266156cd062ce4e6ed4c634",
+      "triangles": 4720,
+      "materials": 14,
+      "animations": [
+        "Alert_Or_Success",
+        "Idle",
+        "Interact_Terminal",
+        "Sit_Idle",
+        "Talk_Gesture",
+        "Walk"
+      ],
+      "bounds_m": {
+        "min": [
+          -0.311,
+          -0.17,
+          -0.0
+        ],
+        "max": [
+          0.311,
+          0.166,
+          1.767
+        ],
+        "height": 1.767
+      },
+      "motion_inspection": {
+        "bones": 20,
+        "walk_min_z": 0.0189,
+        "ground_contact_ok": true,
+        "scale_drift_ok": true
+      }
+    },
+    {
+      "file": "bank-avatar-customer.glb",
+      "bytes": 248900,
+      "sha256": "2bbe94305fae2fecce3927c9b18862785ff4775eb93b6d7bc64665af84459f6c",
+      "triangles": 4360,
+      "materials": 12,
+      "animations": [
+        "Alert_Or_Success",
+        "Idle",
+        "Interact_Terminal",
+        "Sit_Idle",
+        "Talk_Gesture",
+        "Walk"
+      ],
+      "bounds_m": {
+        "min": [
+          -0.311,
+          -0.162,
+          -0.0
+        ],
+        "max": [
+          0.311,
+          0.166,
+          1.795
+        ],
+        "height": 1.795
+      },
+      "motion_inspection": {
+        "bones": 20,
+        "walk_min_z": 0.0189,
+        "ground_contact_ok": true,
+        "scale_drift_ok": true
+      }
+    },
+    {
+      "file": "bank-avatar-manager.glb",
+      "bytes": 266772,
+      "sha256": "4f1a4ed045b2e85dadb2c1357816d9d6e9ed6c07d9cf121433da5795b0fc418a",
+      "triangles": 4948,
+      "materials": 13,
+      "animations": [
+        "Alert_Or_Success",
+        "Idle",
+        "Interact_Terminal",
+        "Sit_Idle",
+        "Talk_Gesture",
+        "Walk"
+      ],
+      "bounds_m": {
+        "min": [
+          -0.311,
+          -0.175,
+          -0.0
+        ],
+        "max": [
+          0.311,
+          0.177,
+          1.767
+        ],
+        "height": 1.767
+      },
+      "motion_inspection": {
+        "bones": 20,
+        "walk_min_z": 0.0189,
+        "ground_contact_ok": true,
+        "scale_drift_ok": true
+      }
+    },
+    {
+      "file": "bank-avatar-merchant-lan.glb",
+      "bytes": 246684,
+      "sha256": "8e0fdf9407da1e0a6a3575a815eb8b2485c96ca5f1aab5d0d6cd8af99be875b4",
+      "triangles": 4580,
+      "materials": 15,
+      "animations": [
+        "Alert_Or_Success",
+        "Idle",
+        "Interact_Terminal",
+        "Sit_Idle",
+        "Talk_Gesture",
+        "Walk"
+      ],
+      "bounds_m": {
+        "min": [
+          -0.311,
+          -0.166,
+          -0.0
+        ],
+        "max": [
+          0.405,
+          0.243,
+          1.767
+        ],
+        "height": 1.767
+      },
+      "motion_inspection": {
+        "bones": 20,
+        "walk_min_z": 0.0189,
+        "ground_contact_ok": true,
+        "scale_drift_ok": true
+      }
+    },
+    {
+      "file": "bank-avatar-ops.glb",
+      "bytes": 237024,
+      "sha256": "e18ffb8b0cf7906d12cfae52f4a4d9f89b26d3321029ce531ab11c8da0bd5a83",
+      "triangles": 4176,
+      "materials": 14,
+      "animations": [
+        "Alert_Or_Success",
+        "Idle",
+        "Interact_Terminal",
+        "Sit_Idle",
+        "Talk_Gesture",
+        "Walk"
+      ],
+      "bounds_m": {
+        "min": [
+          -0.311,
+          -0.162,
+          -0.0
+        ],
+        "max": [
+          0.311,
+          0.166,
+          1.795
+        ],
+        "height": 1.795
+      },
+      "motion_inspection": {
+        "bones": 20,
+        "walk_min_z": 0.0189,
+        "ground_contact_ok": true,
+        "scale_drift_ok": true
+      }
+    },
+    {
+      "file": "bank-avatar-teller.glb",
+      "bytes": 245536,
+      "sha256": "33f8654c927d87ec021d2c3da1aa6f98ca320bb6266eb94f883dd4c185bff85d",
+      "triangles": 4284,
+      "materials": 14,
+      "animations": [
+        "Alert_Or_Success",
+        "Idle",
+        "Interact_Terminal",
+        "Sit_Idle",
+        "Talk_Gesture",
+        "Walk"
+      ],
+      "bounds_m": {
+        "min": [
+          -0.311,
+          -0.175,
+          -0.0
+        ],
+        "max": [
+          0.311,
+          0.175,
+          1.82
+        ],
+        "height": 1.82
+      },
+      "motion_inspection": {
+        "bones": 20,
+        "walk_min_z": 0.0189,
+        "ground_contact_ok": true,
+        "scale_drift_ok": true
+      }
+    },
+    {
+      "file": "bank-world.glb",
+      "bytes": 2061592,
+      "sha256": "cf11069e17e0a5d4c02543885f4fedc1cea8f23bd9c3dfcbdd125193b6846473",
+      "triangles": 40060,
+      "materials": 51,
+      "animations": [],
+      "bounds_m": {
+        "min": [
+          -25.5,
+          -22.0,
+          -1.51
+        ],
+        "max": [
+          25.5,
+          22.0,
+          5.24
+        ],
+        "height": 6.75
+      },
+      "world_contract": {
+        "anchors_found": 12,
+        "navblocks_found": 74,
+        "missing_anchors": [],
+        "blocked_anchors": [],
+        "orientation_ok": true
+      }
+    },
+    {
+      "file": "drone.glb",
+      "bytes": 511916,
+      "sha256": "ef6080a163f450c79e73a732cb7e07608d058fe5cbe555121452ef26d73bbb29",
+      "triangles": 8000,
+      "materials": 1,
+      "animations": [],
+      "bounds_m": {
+        "min": [
+          -0.948,
+          -0.626,
+          -0.589
+        ],
+        "max": [
+          0.944,
+          0.63,
+          0.585
+        ],
+        "height": 1.174
+      }
+    },
+    {
+      "file": "npcs/npc-avatar-an.glb",
+      "bytes": 231860,
+      "sha256": "0022dc53ee015518ad01f04c49fa8a9a01eb5020db405decdaaf72cabd22e950",
+      "triangles": 4076,
+      "materials": 12,
+      "animations": [
+        "Alert_Or_Success",
+        "Idle",
+        "Interact_Terminal",
+        "Sit_Idle",
+        "Talk_Gesture",
+        "Walk"
+      ],
+      "bounds_m": {
+        "min": [
+          -0.311,
+          -0.162,
+          -0.0
+        ],
+        "max": [
+          0.311,
+          0.2,
+          1.795
+        ],
+        "height": 1.795
+      },
+      "motion_inspection": {
+        "bones": 20,
+        "walk_min_z": 0.0189,
+        "ground_contact_ok": true,
+        "scale_drift_ok": true
+      }
+    },
+    {
+      "file": "npcs/npc-avatar-barista.glb",
+      "bytes": 238672,
+      "sha256": "d764ee089063a05a78e7c7eca713fc8329ac1e9c8dc66b7a45f70e58e28a79f7",
+      "triangles": 4280,
+      "materials": 13,
+      "animations": [
+        "Alert_Or_Success",
+        "Idle",
+        "Interact_Terminal",
+        "Sit_Idle",
+        "Talk_Gesture",
+        "Walk"
+      ],
+      "bounds_m": {
+        "min": [
+          -0.311,
+          -0.2,
+          -0.0
+        ],
+        "max": [
+          0.311,
+          0.166,
+          1.767
+        ],
+        "height": 1.767
+      },
+      "motion_inspection": {
+        "bones": 20,
+        "walk_min_z": 0.0189,
+        "ground_contact_ok": true,
+        "scale_drift_ok": true
+      }
+    },
+    {
+      "file": "npcs/npc-avatar-biller.glb",
+      "bytes": 235592,
+      "sha256": "ecd1d6150a3fdd293c0adb8101c7364bd847b60416e0fbb53e5f70054ac9f358",
+      "triangles": 4180,
+      "materials": 12,
+      "animations": [
+        "Alert_Or_Success",
+        "Idle",
+        "Interact_Terminal",
+        "Sit_Idle",
+        "Talk_Gesture",
+        "Walk"
+      ],
+      "bounds_m": {
+        "min": [
+          -0.311,
+          -0.17,
+          -0.0
+        ],
+        "max": [
+          0.311,
+          0.166,
+          1.795
+        ],
+        "height": 1.795
+      },
+      "motion_inspection": {
+        "bones": 20,
+        "walk_min_z": 0.0189,
+        "ground_contact_ok": true,
+        "scale_drift_ok": true
+      }
+    },
+    {
+      "file": "npcs/npc-avatar-friend-a.glb",
+      "bytes": 234040,
+      "sha256": "2b9296ee355805355c1287f72210a69f9209d8f1a8cb830a9d79957ce2151009",
+      "triangles": 4160,
+      "materials": 12,
+      "animations": [
+        "Alert_Or_Success",
+        "Idle",
+        "Interact_Terminal",
+        "Sit_Idle",
+        "Talk_Gesture",
+        "Walk"
+      ],
+      "bounds_m": {
+        "min": [
+          -0.311,
+          -0.2,
+          -0.0
+        ],
+        "max": [
+          0.311,
+          0.166,
+          1.767
+        ],
+        "height": 1.767
+      },
+      "motion_inspection": {
+        "bones": 20,
+        "walk_min_z": 0.0189,
+        "ground_contact_ok": true,
+        "scale_drift_ok": true
+      }
+    },
+    {
+      "file": "npcs/npc-avatar-friend-b.glb",
+      "bytes": 252440,
+      "sha256": "67a7be8a260c49a128ddffa6dfa575881ea299d6744dcb70a38eeee3b6157eef",
+      "triangles": 4660,
+      "materials": 13,
+      "animations": [
+        "Alert_Or_Success",
+        "Idle",
+        "Interact_Terminal",
+        "Sit_Idle",
+        "Talk_Gesture",
+        "Walk"
+      ],
+      "bounds_m": {
+        "min": [
+          -0.311,
+          -0.162,
+          -0.0
+        ],
+        "max": [
+          0.311,
+          0.166,
+          1.767
+        ],
+        "height": 1.767
+      },
+      "motion_inspection": {
+        "bones": 20,
+        "walk_min_z": 0.0189,
+        "ground_contact_ok": true,
+        "scale_drift_ok": true
+      }
+    },
+    {
+      "file": "npcs/npc-avatar-friend-c.glb",
+      "bytes": 241488,
+      "sha256": "ec9797390dbff1d84670ba2923aa5d0296a70c1f144390610c114abc926c984d",
+      "triangles": 4196,
+      "materials": 12,
+      "animations": [
+        "Alert_Or_Success",
+        "Idle",
+        "Interact_Terminal",
+        "Sit_Idle",
+        "Talk_Gesture",
+        "Walk"
+      ],
+      "bounds_m": {
+        "min": [
+          -0.311,
+          -0.162,
+          -0.0
+        ],
+        "max": [
+          0.311,
+          0.166,
+          1.795
+        ],
+        "height": 1.795
+      },
+      "motion_inspection": {
+        "bones": 20,
+        "walk_min_z": 0.0189,
+        "ground_contact_ok": true,
+        "scale_drift_ok": true
+      }
+    },
+    {
+      "file": "npcs/npc-avatar-insurer.glb",
+      "bytes": 257452,
+      "sha256": "85335ea3adfde108c9e417a0d8aa6fff7420b7ed2fb8efc699959ad43a5dc240",
+      "triangles": 4416,
+      "materials": 15,
+      "animations": [
+        "Alert_Or_Success",
+        "Idle",
+        "Interact_Terminal",
+        "Sit_Idle",
+        "Talk_Gesture",
+        "Walk"
+      ],
+      "bounds_m": {
+        "min": [
+          -0.311,
+          -0.17,
+          -0.0
+        ],
+        "max": [
+          0.311,
+          0.166,
+          1.795
+        ],
+        "height": 1.795
+      },
+      "motion_inspection": {
+        "bones": 20,
+        "walk_min_z": 0.0189,
+        "ground_contact_ok": true,
+        "scale_drift_ok": true
+      }
+    },
+    {
+      "file": "npcs/npc-avatar-partner-credit.glb",
+      "bytes": 253008,
+      "sha256": "51d7543ed6e397d148a22251e4c4972997d278e15ab9b09fbba9a5bf52473f01",
+      "triangles": 4660,
+      "materials": 13,
+      "animations": [
+        "Alert_Or_Success",
+        "Idle",
+        "Interact_Terminal",
+        "Sit_Idle",
+        "Talk_Gesture",
+        "Walk"
+      ],
+      "bounds_m": {
+        "min": [
+          -0.311,
+          -0.17,
+          -0.0
+        ],
+        "max": [
+          0.311,
+          0.177,
+          1.767
+        ],
+        "height": 1.767
+      },
+      "motion_inspection": {
+        "bones": 20,
+        "walk_min_z": 0.0189,
+        "ground_contact_ok": true,
+        "scale_drift_ok": true
+      }
+    },
+    {
+      "file": "npcs/npc-avatar-partner-thantai.glb",
+      "bytes": 251464,
+      "sha256": "58665e4ba012830ed7623f475662d77e4ff1719151ef685dff70ea6a7a2d206b",
+      "triangles": 4524,
+      "materials": 13,
+      "animations": [
+        "Alert_Or_Success",
+        "Idle",
+        "Interact_Terminal",
+        "Sit_Idle",
+        "Talk_Gesture",
+        "Walk"
+      ],
+      "bounds_m": {
+        "min": [
+          -0.311,
+          -0.162,
+          -0.0
+        ],
+        "max": [
+          0.311,
+          0.166,
+          1.82
+        ],
+        "height": 1.82
+      },
+      "motion_inspection": {
+        "bones": 20,
+        "walk_min_z": 0.0189,
+        "ground_contact_ok": true,
+        "scale_drift_ok": true
+      }
+    },
+    {
+      "file": "npcs/npc-avatar-recon-bot.glb",
+      "bytes": 58544,
+      "sha256": "878058cf574bf981ed9c7eea02af5f2cc9cdd8f6e2062fd9763a42feb28ec319",
+      "triangles": 1124,
+      "materials": 5,
+      "animations": [
+        "Alert_Conflict",
+        "Idle",
+        "Move",
+        "Scan_Reconcile"
+      ],
+      "bounds_m": {
+        "min": [
+          -0.465,
+          -0.327,
+          0.788
+        ],
+        "max": [
+          0.465,
+          0.3,
+          1.686
+        ],
+        "height": 0.898
+      },
+      "motion_inspection": {
+        "bones": 4,
+        "walk_min_z": null,
+        "ground_contact_ok": true,
+        "scale_drift_ok": true
+      }
+    },
+    {
+      "file": "npcs/npc-avatar-support.glb",
+      "bytes": 255692,
+      "sha256": "c302669f4d8e1767bc2d0270d9f1142369e5e378a9ac9c4f09a3970ac8ec1f1e",
+      "triangles": 4660,
+      "materials": 13,
+      "animations": [
+        "Alert_Or_Success",
+        "Idle",
+        "Interact_Terminal",
+        "Sit_Idle",
+        "Talk_Gesture",
+        "Walk"
+      ],
+      "bounds_m": {
+        "min": [
+          -0.311,
+          -0.162,
+          -0.0
+        ],
+        "max": [
+          0.311,
+          0.166,
+          1.767
+        ],
+        "height": 1.767
+      },
+      "motion_inspection": {
+        "bones": 20,
+        "walk_min_z": 0.0189,
+        "ground_contact_ok": true,
+        "scale_drift_ok": true
+      }
+    },
+    {
+      "file": "npcs/npc-avatar-tour-guide.glb",
+      "bytes": 253884,
+      "sha256": "839ce71b82da1e795c894b2c617705f42f57fa9820f3525711808f03a3dbfbd7",
+      "triangles": 4384,
+      "materials": 16,
+      "animations": [
+        "Alert_Or_Success",
+        "Idle",
+        "Interact_Terminal",
+        "Sit_Idle",
+        "Talk_Gesture",
+        "Walk"
+      ],
+      "bounds_m": {
+        "min": [
+          -0.311,
+          -0.194,
+          -0.0
+        ],
+        "max": [
+          0.311,
+          0.166,
+          1.82
+        ],
+        "height": 1.82
+      },
+      "motion_inspection": {
+        "bones": 20,
+        "walk_min_z": 0.0189,
+        "ground_contact_ok": true,
+        "scale_drift_ok": true
+      }
+    },
+    {
+      "file": "props/prop-atm-kiosk.glb",
+      "bytes": 33068,
+      "sha256": "5104791e00fd329fa6856396740be58237a3f67480d449688497bf6b3be06558",
+      "triangles": 226,
+      "materials": 8,
+      "animations": [],
+      "bounds_m": {
+        "min": [
+          -0.96,
+          -0.565,
+          0.0
+        ],
+        "max": [
+          0.96,
+          0.565,
+          2.04
+        ],
+        "height": 2.04
+      }
+    },
+    {
+      "file": "props/prop-billing-kiosk.glb",
+      "bytes": 21072,
+      "sha256": "81221f46b7acf9c2e29f74d728bc8d3593b34642928628c6768e258eb9101f68",
+      "triangles": 58,
+      "materials": 3,
+      "animations": [],
+      "bounds_m": {
+        "min": [
+          -0.41,
+          -0.61,
+          0.0
+        ],
+        "max": [
+          0.41,
+          0.61,
+          1.85
+        ],
+        "height": 1.85
+      }
+    },
+    {
+      "file": "props/prop-evidence-wall.glb",
+      "bytes": 39304,
+      "sha256": "c9ba04358864bdc390f30862485ec1042ca5139a6eea558d4b33198f572fd276",
+      "triangles": 86,
+      "materials": 4,
+      "animations": [],
+      "bounds_m": {
+        "min": [
+          -1.9,
+          -0.24,
+          0.0
+        ],
+        "max": [
+          1.9,
+          0.24,
+          2.36
+        ],
+        "height": 2.36
+      }
+    },
+    {
+      "file": "props/prop-financial-mirror.glb",
+      "bytes": 37148,
+      "sha256": "862fcc4d5f6d1c485c1b9a6a66b58d6d3e58210f35fcde156a01a17494977184",
+      "triangles": 86,
+      "materials": 4,
+      "animations": [],
+      "bounds_m": {
+        "min": [
+          -1.175,
+          -0.34,
+          0.0
+        ],
+        "max": [
+          1.175,
+          0.34,
+          2.39
+        ],
+        "height": 2.39
+      }
+    },
+    {
+      "file": "props/prop-flame-tree.glb",
+      "bytes": 17960,
+      "sha256": "6eee6ee2fc26359a50971e4dd590b7c568d56d6d847f9788807de7e053972c03",
+      "triangles": 316,
+      "materials": 6,
+      "animations": [],
+      "bounds_m": {
+        "min": [
+          -1.511,
+          -1.271,
+          0.0
+        ],
+        "max": [
+          1.511,
+          1.271,
+          3.608
+        ],
+        "height": 3.608
+      }
+    },
+    {
+      "file": "props/prop-group-board.glb",
+      "bytes": 14500,
+      "sha256": "0ec52d21c88203c35de906cef4825cd7c106d7407dde3a3a9849024515740050",
+      "triangles": 58,
+      "materials": 3,
+      "animations": [],
+      "bounds_m": {
+        "min": [
+          -1.1,
+          -0.21,
+          0.0
+        ],
+        "max": [
+          1.1,
+          0.21,
+          1.985
+        ],
+        "height": 1.985
+      }
+    },
+    {
+      "file": "props/prop-hedge-planter.glb",
+      "bytes": 21816,
+      "sha256": "3868ad5dcb121b41eda1371b65af94315016dfffa1783bbe28f5e7dd4166e744",
+      "triangles": 328,
+      "materials": 6,
+      "animations": [],
+      "bounds_m": {
+        "min": [
+          -1.05,
+          -0.416,
+          0.0
+        ],
+        "max": [
+          1.05,
+          0.416,
+          1.18
+        ],
+        "height": 1.18
+      }
+    },
+    {
+      "file": "props/prop-incident-console.glb",
+      "bytes": 13596,
+      "sha256": "03f8ec2336559884fb7f6b464f8527e2c3019f9b8170bdf125f26a6bd7c8ab27",
+      "triangles": 192,
+      "materials": 6,
+      "animations": [],
+      "bounds_m": {
+        "min": [
+          -1.325,
+          -0.45,
+          0.0
+        ],
+        "max": [
+          1.325,
+          0.45,
+          1.055
+        ],
+        "height": 1.055
+      }
+    },
+    {
+      "file": "props/prop-kyc-kiosk.glb",
+      "bytes": 7308,
+      "sha256": "2f46deea8ea16977944bac80c9fca366089d22a662445770f6dcc757a9f6f30f",
+      "triangles": 108,
+      "materials": 3,
+      "animations": [],
+      "bounds_m": {
+        "min": [
+          -0.575,
+          -0.412,
+          0.0
+        ],
+        "max": [
+          0.575,
+          0.412,
+          1.65
+        ],
+        "height": 1.65
+      }
+    },
+    {
+      "file": "props/prop-ops-rack.glb",
+      "bytes": 8832,
+      "sha256": "c408f4f941a3998524561069a3e73cb9541126029969b2289ad29defbf5376ba",
+      "triangles": 112,
+      "materials": 4,
+      "animations": [],
+      "bounds_m": {
+        "min": [
+          -0.39,
+          -0.36,
+          0.0
+        ],
+        "max": [
+          0.39,
+          0.36,
+          2.02
+        ],
+        "height": 2.02
+      }
+    },
+    {
+      "file": "props/prop-partner-thantai.glb",
+      "bytes": 4496,
+      "sha256": "357fb70e355b4fb5dc5947947e21e7f48bf33e4b4436526e711251e99bbaf6a9",
+      "triangles": 56,
+      "materials": 2,
+      "animations": [],
+      "bounds_m": {
+        "min": [
+          -0.45,
+          -0.47,
+          0.0
+        ],
+        "max": [
+          0.45,
+          0.47,
+          1.85
+        ],
+        "height": 1.85
+      }
+    },
+    {
+      "file": "props/prop-qr-standee.glb",
+      "bytes": 15204,
+      "sha256": "8ff2be74ecc3c9866efe9056ecd8d17b7ab4b4e73277af77e3d5661308f9ec93",
+      "triangles": 58,
+      "materials": 2,
+      "animations": [],
+      "bounds_m": {
+        "min": [
+          -0.15,
+          -0.08,
+          -0.0
+        ],
+        "max": [
+          0.15,
+          0.08,
+          0.385
+        ],
+        "height": 0.385
+      }
+    },
+    {
+      "file": "props/prop-sidewalk-bench.glb",
+      "bytes": 13560,
+      "sha256": "d36de20ecc5d7c8ce608feaa8b91bdcf23fdaec6e2226c75b6251b0cb48cda37",
+      "triangles": 212,
+      "materials": 2,
+      "animations": [],
+      "bounds_m": {
+        "min": [
+          -0.84,
+          -0.31,
+          0.0
+        ],
+        "max": [
+          0.84,
+          0.31,
+          0.98
+        ],
+        "height": 0.98
+      }
+    },
+    {
+      "file": "props/prop-street-lamp.glb",
+      "bytes": 10320,
+      "sha256": "c1d2f93139866026f67b993284ac3ac7ee8cbff3046c1e2a93455e8534dd560d",
+      "triangles": 172,
+      "materials": 3,
+      "animations": [],
+      "bounds_m": {
+        "min": [
+          -0.415,
+          -0.21,
+          0.0
+        ],
+        "max": [
+          0.415,
+          0.21,
+          2.915
+        ],
+        "height": 2.915
+      }
+    },
+    {
+      "file": "props/prop-travel-bus.glb",
+      "bytes": 33496,
+      "sha256": "30b37ae5599bc41f5f3cd5fd0f44e725c987fbc1d635b327cb74142d87473782",
+      "triangles": 504,
+      "materials": 5,
+      "animations": [],
+      "bounds_m": {
+        "min": [
+          -2.63,
+          -1.06,
+          0.0
+        ],
+        "max": [
+          2.63,
+          1.06,
+          2.07
+        ],
+        "height": 2.07
+      }
+    },
+    {
+      "file": "vfx/vfx-alert-pulse.glb",
+      "bytes": 7144,
+      "sha256": "925aae141d884c0c78194f631c38b3857e4ec8086a5c44f13cec3717adf6c142",
+      "triangles": 320,
+      "materials": 2,
+      "animations": [],
+      "bounds_m": {
+        "min": [
+          -1.09,
+          -1.09,
+          0.072
+        ],
+        "max": [
+          1.09,
+          1.09,
+          0.168
+        ],
+        "height": 0.095
+      }
+    },
+    {
+      "file": "vfx/vfx-future-hologram.glb",
+      "bytes": 20776,
+      "sha256": "563c7da0acb446ebb86b4e660fceb58f7364b4fe797feb0cccaff79057198b95",
+      "triangles": 812,
+      "materials": 2,
+      "animations": [],
+      "bounds_m": {
+        "min": [
+          -0.76,
+          -0.76,
+          0.022
+        ],
+        "max": [
+          0.76,
+          0.76,
+          2.17
+        ],
+        "height": 2.148
+      }
+    },
+    {
+      "file": "vfx/vfx-interaction-ring.glb",
+      "bytes": 31152,
+      "sha256": "b73d122aea280ec73acf9d1c9343b487c80c0c40912bb4786d00217cafd522ce",
+      "triangles": 1920,
+      "materials": 2,
+      "animations": [],
+      "bounds_m": {
+        "min": [
+          -2.195,
+          -2.195,
+          0.007
+        ],
+        "max": [
+          2.195,
+          2.195,
+          0.093
+        ],
+        "height": 0.086
+      }
+    },
+    {
+      "file": "vfx/vfx-status-beacons.glb",
+      "bytes": 87364,
+      "sha256": "5a600eea8a786abb1c172bd7164dfea2f6896e131f2f91463a38d4acd4cff688",
+      "triangles": 3200,
+      "materials": 5,
+      "animations": [
+        "Beacon_COMPENSATED_RingAction",
+        "Beacon_EXCEPTION_LATE_SUCCESS_RingAction",
+        "Beacon_PENDING_RingAction",
+        "Beacon_RECONCILIATION_RingAction",
+        "Beacon_UNKNOWN_RingAction"
+      ],
+      "bounds_m": {
+        "min": [
+          -4.475,
+          -0.504,
+          1.981
+        ],
+        "max": [
+          4.495,
+          0.504,
+          2.419
+        ],
+        "height": 0.438
+      }
+    },
+    {
+      "file": "vfx/vfx-tingting-burst.glb",
+      "bytes": 27432,
+      "sha256": "0849787e747708041b69b18126bf1dcc2fe81002ce552e106a8d47ac7a6ec250",
+      "triangles": 160,
+      "materials": 2,
+      "animations": [
+        "TingTing_Spark_0Action",
+        "TingTing_Spark_1Action",
+        "TingTing_Spark_2Action",
+        "TingTing_Spark_3Action",
+        "TingTing_Spark_4Action",
+        "TingTing_Spark_5Action",
+        "TingTing_Spark_6Action",
+        "TingTing_Spark_7Action"
+      ],
+      "bounds_m": {
+        "min": [
+          7.47,
+          5.473,
+          1.31
+        ],
+        "max": [
+          8.53,
+          6.527,
+          1.49
+        ],
+        "height": 0.18
+      }
+    },
+    {
+      "file": "vfx/vfx-waypoint-arrow.glb",
+      "bytes": 3344,
+      "sha256": "c8741e0f820e2d2cc400e78634d29ee5e68cf954f21afe2025a9d700641bf5fc",
+      "triangles": 6,
+      "materials": 1,
+      "animations": [
+        "Waypoint_ChevronAction"
+      ],
+      "bounds_m": {
+        "min": [
+          3.844,
+          5.844,
+          0.425
+        ],
+        "max": [
+          4.156,
+          6.156,
+          0.875
+        ],
+        "height": 0.45
+      }
+    },
+    {
+      "file": "vfx/vfx-xray-flow.glb",
+      "bytes": 100664,
+      "sha256": "71cb144c781ec2730d3306c702adad886b90af4e898a4acd09fdb89626c6e414",
+      "triangles": 2600,
+      "materials": 5,
+      "animations": [
+        "Arc_Lobby_To_Park_PacketAction",
+        "Arc_Lobby_To_Teller_PacketAction",
+        "Arc_Ops_To_Close_PacketAction",
+        "Arc_Teller_To_Market_PacketAction",
+        "Arc_Teller_To_Ops_PacketAction"
+      ],
+      "bounds_m": {
+        "min": [
+          -16.051,
+          -14.068,
+          1.22
+        ],
+        "max": [
+          17.756,
+          3.48,
+          4.675
+        ],
+        "height": 3.455
+      }
+    },
+    {
+      "file": "world.glb",
+      "bytes": 425652,
+      "sha256": "03eedfa93527963165a3e24a38925f6350e164d1109c92350d1f055c8ecb1f14",
+      "triangles": 10892,
+      "materials": 16,
+      "animations": [],
+      "bounds_m": {
+        "min": [
+          -8.2,
+          -4.725,
+          -1.14
+        ],
+        "max": [
+          8.2,
+          4.725,
+          3.881
+        ],
+        "height": 5.021
+      }
+    }
+  ],
+  "media_assets": [
+    {
+      "file": "bank-role-analyst.png",
+      "bytes": 90365,
+      "sha256": "6f09507552f6f4612c16eea560de9cd147b36f84ee09227ef76cd8c38d18dbb4"
+    },
+    {
+      "file": "bank-role-customer.png",
+      "bytes": 97107,
+      "sha256": "ad491725a3eda8db37ca087205be0255fc8a1e97de2a902fcfbfea9ffe30c981"
+    },
+    {
+      "file": "bank-role-manager.png",
+      "bytes": 88441,
+      "sha256": "ac06a8f00163b7b9eaaffc6d5379ca74a2902e9255720e086d6bdb2e0e93ecf7"
+    },
+    {
+      "file": "bank-role-merchant-lan.png",
+      "bytes": 77630,
+      "sha256": "dd77928f8a38f745f069403ba06c45324d894815181ba909fc43688969267843"
+    },
+    {
+      "file": "bank-role-ops.png",
+      "bytes": 89251,
+      "sha256": "10ef7844b36b8d3f8e822e69f9e412810e03816874179689b5a1eb39f8899e95"
+    },
+    {
+      "file": "bank-role-teller.png",
+      "bytes": 82412,
+      "sha256": "f31762a05b0d2bc41d859accfa0b602039f80cca8abc0fe8779fc046da13b87b"
+    },
+    {
+      "file": "bank-roles.png",
+      "bytes": 1713499,
+      "sha256": "e0bedb9d5795083b2fc20cb4eb49b540db77d4fc6dae1400184a836bf0a77c3d"
+    },
+    {
+      "file": "portraits/npc-role-an.png",
+      "bytes": 78099,
+      "sha256": "2b2069c66aa1ec058785ffc442a561f3e44d5d6e4997ee17772a10fc85749bb5"
+    },
+    {
+      "file": "portraits/npc-role-barista.png",
+      "bytes": 76078,
+      "sha256": "44ab1ea778d39ab10d7956e654c78f75448de0b97a137c698f69a017260d48f0"
+    },
+    {
+      "file": "portraits/npc-role-biller.png",
+      "bytes": 78761,
+      "sha256": "e24fede70512d1deea7c4cf90f0d3f36ac3f1cf9ca2eba86c41f729a10d1ee9c"
+    },
+    {
+      "file": "portraits/npc-role-friend-a.png",
+      "bytes": 78137,
+      "sha256": "20faecd6ea254fc116050dccc9b3365c415503819b4e9c3fa77d22ca816c631f"
+    },
+    {
+      "file": "portraits/npc-role-friend-b.png",
+      "bytes": 77103,
+      "sha256": "372a95d017da08c4aaa8f9db3bfde039529e83e1cc85b1af1e254f1609b9de18"
+    },
+    {
+      "file": "portraits/npc-role-friend-c.png",
+      "bytes": 78564,
+      "sha256": "e205e0fc961a8534f77f87420600406e4fbcf05dcc6e5bd1091f1f4d6865095f"
+    },
+    {
+      "file": "portraits/npc-role-insurer.png",
+      "bytes": 77271,
+      "sha256": "cad68d5680f8eb9d80c38cf43a021966176f64327afd07719d1f7b52ae8702a5"
+    },
+    {
+      "file": "portraits/npc-role-partner-credit.png",
+      "bytes": 74702,
+      "sha256": "84e8b812157b50047da9677b5f17fa5d01f37d959658e705c317108c07491bd6"
+    },
+    {
+      "file": "portraits/npc-role-partner-thantai.png",
+      "bytes": 75504,
+      "sha256": "f7d74b9c8b4686c3062888d286010a2958a35f36c8f33d5a4359fe34b73cc3dc"
+    },
+    {
+      "file": "portraits/npc-role-recon-bot.png",
+      "bytes": 77130,
+      "sha256": "546c9a4db61ec9b87ccac959dc8ea2a933d58cd758ba3b60eb37bc2a8981fb67"
+    },
+    {
+      "file": "portraits/npc-role-support.png",
+      "bytes": 78065,
+      "sha256": "09e814fb92f42ccd999c8e4fcfa1583e4978f0b607206cd89c138809879f9dea"
+    },
+    {
+      "file": "portraits/npc-role-tour-guide.png",
+      "bytes": 76746,
+      "sha256": "d8f6e52f9356ac62cacf4c4f28ab2c754279634f64c22bdf7cfa5693687f0ea1"
+    },
+    {
+      "file": "textures/screen-arena-4col.png",
+      "bytes": 27149,
+      "sha256": "69884d3c0b2fd9a9493331030e30d3307a0847598ed54cc9a979b688a82f6b64"
+    },
+    {
+      "file": "textures/screen-atm.png",
+      "bytes": 15128,
+      "sha256": "a728c64f8faf78e9c8fd42e2c641127a201692ae663dc3ea509ba341b7ea75c8"
+    },
+    {
+      "file": "textures/screen-credit-partners.png",
+      "bytes": 9558,
+      "sha256": "f20ea8045d7b95eb1840ac159788909514c228c6d755f859b4f805c2ce801028"
+    },
+    {
+      "file": "textures/screen-evidence-wall.png",
+      "bytes": 31337,
+      "sha256": "531809eaaa47929b1b7b537912d9431cda3b7382f2e1075c5a1a9838c69566e4"
+    },
+    {
+      "file": "textures/screen-financial-mirror.png",
+      "bytes": 28990,
+      "sha256": "f5b9e46c917442d191dce6a90141ec01679bd27cc7ff89aa0dd643b933220ec0"
+    },
+    {
+      "file": "textures/screen-group-fund.png",
+      "bytes": 8592,
+      "sha256": "0089db8461b58b5e6d39a6c2f190818ea45922967fdb6f1cc6b8dded43a8602f"
+    },
+    {
+      "file": "textures/screen-ops-topology.png",
+      "bytes": 27576,
+      "sha256": "dceecbe7d9556e86242cb602646aa6c6f354bc1e70010c99d9b3ed14108cb771"
+    },
+    {
+      "file": "textures/screen-qr-standee.png",
+      "bytes": 9471,
+      "sha256": "6f2e694b12b9871859ad506c4c26f9703eab2940ede5aa49df629684a2856d87"
+    },
+    {
+      "file": "textures/screen-queue-board.png",
+      "bytes": 9832,
+      "sha256": "cc230f5c52a11460f28dd2eebfaf7d20ba950f9be3f07c38a7b36848a9bec435"
+    },
+    {
+      "file": "textures/screen-travel-board.png",
+      "bytes": 8327,
+      "sha256": "3af2a4fda3ec305d53aeda2da5f7ca3023c7f22d61559aecd81053d81b10bceb"
+    },
+    {
+      "file": "textures/tex-asphalt.png",
+      "bytes": 31650,
+      "sha256": "1013b6cfd7bd468084cc9791efee49ba63396e3799f24692ba47d7c83c8ee646"
+    },
+    {
+      "file": "textures/tex-blob-shadow.png",
+      "bytes": 14571,
+      "sha256": "78e02ddb58702566080ac5cc54269dd8841df8d0eadd684f172826735329a7fb"
+    },
+    {
+      "file": "textures/tex-terrazzo.png",
+      "bytes": 36048,
+      "sha256": "99f2be706aba26f1585b4efcd01c5894e040dd9860967907fd503211cc8bca54"
+    },
+    {
+      "file": "textures/tex-water-canal.png",
+      "bytes": 18310,
+      "sha256": "cb8959d29daafe297d9b14e6cbe762f7c7bb82eafcb4701bdc2d6abde0fd1e99"
+    },
+    {
+      "file": "textures/tex-wood-oak.png",
+      "bytes": 15900,
+      "sha256": "c8835ab52d4b9d23de0205b30a73ce56181c46e84b896edbffa3e0d5e799916a"
+    },
+    {
+      "file": "ui/badges/badge-no-public-evidence.png",
+      "bytes": 2886,
+      "sha256": "06c98e37e85df0baf5c24a9a65082f20f1854b8ef7d6b0ca8b4b887a98f81058"
+    },
+    {
+      "file": "ui/badges/badge-provider-jev.png",
+      "bytes": 2669,
+      "sha256": "1c60878522fcafaec7497ae703f8a7aed3eb1fe454f3238d54891be7ec3e91df"
+    },
+    {
+      "file": "ui/badges/badge-provider-mock.png",
+      "bytes": 2731,
+      "sha256": "b89b5498207ccf17f38deb32e316b5055b7939d554b7927ce217cce82744fff7"
+    },
+    {
+      "file": "ui/badges/badge-simulated-future.png",
+      "bytes": 2745,
+      "sha256": "023fb24faf7e0d35c57a26e29f8ae3d1c7bf4287e4e2eddba77e510a00d592d8"
+    },
+    {
+      "file": "ui/badges/badge-simulator-design.png",
+      "bytes": 2910,
+      "sha256": "0dd900db9e99d3de7ff8d55e6c449879b593f92ec4e224fabcc14a948e5df7aa"
+    },
+    {
+      "file": "ui/badges/badge-verified-public.png",
+      "bytes": 2557,
+      "sha256": "3f1a7e8c1fe0d6aa9ff45c2189618f3d3defa20460252a984c5f512a6befbd25"
+    },
+    {
+      "file": "ui/icons/dom-bank-link.png",
+      "bytes": 2704,
+      "sha256": "15ee1bc9187bd4863f3526d8508f4e14585b0eb211b27f3fbb4ea3ad010e0a6c"
+    },
+    {
+      "file": "ui/icons/dom-bill.png",
+      "bytes": 2335,
+      "sha256": "687722846ceb43d49533f7e7d103b71d6cc17249aa57cd0b8102713106a3101a"
+    },
+    {
+      "file": "ui/icons/dom-group-fund.png",
+      "bytes": 2308,
+      "sha256": "72daf4b8638479db114eea5a05a0baff5cd74f1110c788ea9250335ac46274d1"
+    },
+    {
+      "file": "ui/icons/dom-insurance.png",
+      "bytes": 2299,
+      "sha256": "fab92153fd7ce70c3a2f527fb7db47247c5620efa12037c11ff62c627f871b4d"
+    },
+    {
+      "file": "ui/icons/dom-loan.png",
+      "bytes": 2343,
+      "sha256": "1fb7e56334e82be1752e10a981f1eaa031589a404ec3de4b106149589f3dd305"
+    },
+    {
+      "file": "ui/icons/dom-postpaid.png",
+      "bytes": 2399,
+      "sha256": "75acbcdb06b7d00e4c96f3cc8e25fde8e51174e3797dfe5901ebfcfb1a5aaece"
+    },
+    {
+      "file": "ui/icons/dom-qr.png",
+      "bytes": 2783,
+      "sha256": "280212ade01c0239b0c7dd0e61d5e9629be39222a5a114d3055ae0639f2f8bd6"
+    },
+    {
+      "file": "ui/icons/dom-thantai.png",
+      "bytes": 2216,
+      "sha256": "f16d286af1240d5d2b2cffcbbe8b90a843841dc5f604521d1c5c800b496bfc0d"
+    },
+    {
+      "file": "ui/icons/dom-travel.png",
+      "bytes": 2509,
+      "sha256": "6fad392fb24b78ad6a213c207b8d638ff3a21d32d8626a739eba9600c8b52574"
+    },
+    {
+      "file": "ui/icons/dom-wallet.png",
+      "bytes": 2716,
+      "sha256": "8f6ccd602c9ff9fce4cb2f1c7d2736e5d5f71ec8f6d09794bcd3b8fef8cffa53"
+    },
+    {
+      "file": "ui/icons/mode-future.png",
+      "bytes": 1975,
+      "sha256": "10376b69f6eaf3ffe412c01000c422bd3b25c06b0eadbad59bd742ed618365c5"
+    },
+    {
+      "file": "ui/icons/mode-ops.png",
+      "bytes": 2493,
+      "sha256": "6c9e81df9ff438678d073d78690d4e4d496ec43aeb06c446490b8dd0b79b2404"
+    },
+    {
+      "file": "ui/icons/mode-visitor.png",
+      "bytes": 2469,
+      "sha256": "a7c56c408d7576a9e3427a9ff3e8f01bba77a8c49673396a016631c058de6528"
+    },
+    {
+      "file": "ui/icons/mode-xray.png",
+      "bytes": 2504,
+      "sha256": "21e9b3e275a709d31cc361cce69df782560a9127102863ab0e44b5626d6edf64"
+    },
+    {
+      "file": "ui/icons/persp-customer.png",
+      "bytes": 2311,
+      "sha256": "fbe96a151adbd5d82c60e9fb4daefcd1447b165e041bf5d2b5a1cec070d8e286"
+    },
+    {
+      "file": "ui/icons/persp-dev.png",
+      "bytes": 2618,
+      "sha256": "18d149718f318858fb776edc2cfe7d1bcf86ea2e2e73ff43461dd46c3e180e87"
+    },
+    {
+      "file": "ui/icons/persp-merchant.png",
+      "bytes": 2338,
+      "sha256": "0a801be805f6a2a67495d3aa174b6b8a2b9dfbfe0101c444b1938c1bcdaf10f2"
+    },
+    {
+      "file": "ui/icons/persp-ops.png",
+      "bytes": 2616,
+      "sha256": "3a9117008d9c870db7232f15184cd9c8dbaf85bc576f1f48337d033e634ac31d"
+    },
+    {
+      "file": "ui/icons/persp-provider.png",
+      "bytes": 2232,
+      "sha256": "26935386f4626915e7140da70e45958963706f52794558f5602ce397f460cdab"
+    },
+    {
+      "file": "ui/icons/status-approval.png",
+      "bytes": 2771,
+      "sha256": "2424382da2d0bebede3b7b4ddfd85853db579d6549dc4999d3d41c55973eb7b5"
+    },
+    {
+      "file": "ui/icons/status-locked.png",
+      "bytes": 2532,
+      "sha256": "361ec908c64e58d9e3578e41e4273e78243a0cc18931152234fe612d62b55c75"
+    },
+    {
+      "file": "ui/icons/status-reconcile.png",
+      "bytes": 2573,
+      "sha256": "832a433ce6238cac0f9fe8e56ea423adf15fc564aa9b77c8fc44507788ee062e"
+    },
+    {
+      "file": "ui/icons/status-tingting.png",
+      "bytes": 2398,
+      "sha256": "09635dc7c19aea08e10f63624eb7017b37585c4ec360936677f34ec2ec5e4702"
+    },
+    {
+      "file": "ui/icons/status-unknown.png",
+      "bytes": 2202,
+      "sha256": "e84067b45f98c843a7675e161da47c3eab073bddebba8e28902394c64463cd59"
+    },
+    {
+      "file": "audio/sfx-alert-incident.wav",
+      "bytes": 40616,
+      "sha256": "11c67cd13ae608383cabdeb156ee89a6635bee1e4d40371e0b652084ee14e5b7"
+    },
+    {
+      "file": "audio/sfx-approval-seal.wav",
+      "bytes": 47672,
+      "sha256": "4a0539e01da791ad83412b1b916a72d8b6dfa5c512e550a1784dc13f03a6d6b7"
+    },
+    {
+      "file": "audio/sfx-branch-fork.wav",
+      "bytes": 51200,
+      "sha256": "9981cc6aace4fe4bb8a07c08b6208c77c10ae468739fbd474e751f5a6b693250"
+    },
+    {
+      "file": "audio/sfx-clock-tick.wav",
+      "bytes": 3130,
+      "sha256": "27c48e4ae41a37fb97cfa46bd354d3249ef64307f8ebe90ec8981f5f22baa5ea"
+    },
+    {
+      "file": "audio/sfx-queue-chime.wav",
+      "bytes": 52964,
+      "sha256": "fb99008d85755ac5c45341829ed657a4e81e3749d4d7aba3c3a32b6c95d202a0"
+    },
+    {
+      "file": "audio/sfx-role-switch.wav",
+      "bytes": 22094,
+      "sha256": "7e37e5b6b9c288b88fa2e28ef65c98959faf72130aea81069ae6fd6c17789af8"
+    },
+    {
+      "file": "audio/sfx-ting-ting-success.wav",
+      "bytes": 59138,
+      "sha256": "91173e6b688f45895736c20f3895053b7d214b723579273160e476ce227ee23a"
+    },
+    {
+      "file": "audio/sfx-ui-click.wav",
+      "bytes": 4894,
+      "sha256": "8022f2b7ceaa248606f74b7b93e53db456b304a33b267abf7d40dd0349b4e037"
+    }
+  ]
+}

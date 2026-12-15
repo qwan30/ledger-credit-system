@@ -15,3 +15,5 @@ apps/web/node_modules
 packages/api-contracts/generated
 .codegraph/
 .gitnexus/
+.playwright-mcp/
+tools/ledger-world/

@@ -220,7 +220,7 @@ export class TransfersService {
       const resolvedExternalRailProvider = externalRailProvider ?? this.config.externalRailDefaultProvider;
       const clearingLedgerAccount = await this.ledgerService.findSystemLedgerAccount(tx, "CLEARING", amount.currency);
       const providerReferencePrefix = resolvedExternalRailProvider.replace(/[^a-z0-9]+/g, "_");
-      const externalReference = `${providerReferencePrefix}_${transfer.id.slice(0, 8)}`;
+      const externalReference = `${providerReferencePrefix}_${transfer.id}`;
 
       await tx.transferRequest.update({
         where: { id: transfer.id },

@@ -16,3 +16,4 @@
 | Batch | `GET /api/v1/batch-runs/:batchRunId` | `src/modules/batch/batch.controller.ts` |
 | Ops | `GET /api/v1/ops/transfers/:transferRequestId`, `GET /api/v1/ops/transfers/:transferRequestId/external-events`, `GET /api/v1/ops/audit-events`, `POST /api/v1/ops/batch-runs/:batchRunId/retry`, `POST /api/v1/ops/transfers/:transferRequestId/redrive`, `POST /api/v1/ops/transfers/:transferRequestId/reconcile`, `POST /api/v1/ops/credit-assessments/:creditAssessmentId/approve`, `POST /api/v1/ops/credit-assessments/:creditAssessmentId/reject` | `src/modules/ops/ops.controller.ts` |
 | Web auth proxy | `POST /api/auth/login`, `POST /api/auth/logout`, `GET /api/auth/session` | `apps/web/src/app/api/auth/*/route.ts` |
+| Reconciliation evidence | `GET /api/v1/ops/transfers/:transferRequestId/reconciliation-evidence` | `src/modules/ops/ops-reconciliation.controller.ts` |

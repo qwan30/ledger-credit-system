@@ -21,22 +21,23 @@ describe("ExternalRailService", () => {
       reconcileTransfer: vi.fn()
     };
 
-    const externalTransferEventFindUnique = vi
+    const externalTransferEventCreateMany = vi
       .fn()
-      .mockResolvedValueOnce(null)
-      .mockResolvedValueOnce({ id: "existing-event" });
+      .mockResolvedValueOnce({ count: 1 })
+      .mockResolvedValueOnce({ count: 0 });
     const transferUpdate = vi.fn().mockResolvedValue(undefined);
 
     const service = new ExternalRailService(
       {
         $transaction: vi.fn((callback) =>
           callback({
+            $queryRaw: vi.fn().mockResolvedValue([{ id: "transfer-1" }]),
             externalTransferEvent: {
-              findUnique: externalTransferEventFindUnique,
-              create: vi.fn().mockResolvedValue(undefined)
+              findUniqueOrThrow: vi.fn().mockResolvedValue({ transferRequestId: "transfer-1" }),
+              createMany: externalTransferEventCreateMany
             },
             transferRequest: {
-              findFirst: vi.fn().mockResolvedValue({
+              findUniqueOrThrow: vi.fn().mockResolvedValue({
                 id: "transfer-1",
                 status: "PENDING_EXTERNAL",
                 externalReference: "ext-1",
@@ -68,7 +69,7 @@ describe("ExternalRailService", () => {
         postJournalEntry: vi.fn().mockResolvedValue(undefined)
       } as never,
       {
-        record: vi.fn().mockResolvedValue(undefined)
+        recordInTransaction: vi.fn().mockResolvedValue(undefined)
       } as never,
       {
         registerHandler: vi.fn().mockResolvedValue(undefined),
@@ -173,12 +174,13 @@ describe("ExternalRailService", () => {
         },
         $transaction: vi.fn((cb: (tx: unknown) => unknown) =>
           cb({
+            $queryRaw: vi.fn().mockResolvedValue([{ id: baseTransfer.id }]),
             externalTransferEvent: {
-              findUnique: vi.fn().mockResolvedValue(null),
+              createMany: vi.fn().mockResolvedValue({ count: 1 }),
               create: vi.fn().mockResolvedValue(undefined)
             },
             transferRequest: {
-              findFirst: vi.fn().mockResolvedValue(baseTransfer),
+              findUniqueOrThrow: vi.fn().mockResolvedValue(baseTransfer),
               update: vi.fn().mockResolvedValue(undefined)
             }
           })
@@ -188,7 +190,7 @@ describe("ExternalRailService", () => {
         findSystemLedgerAccount: vi.fn().mockResolvedValue({ id: "ledger-clearing" }),
         postJournalEntry
       } as never,
-      { record: vi.fn().mockResolvedValue(undefined) } as never,
+      { record: vi.fn().mockResolvedValue(undefined), recordInTransaction: vi.fn().mockResolvedValue(undefined) } as never,
       {
         registerHandler: vi.fn().mockResolvedValue(undefined),
         publish

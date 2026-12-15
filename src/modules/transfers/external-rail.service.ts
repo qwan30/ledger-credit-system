@@ -1,6 +1,6 @@
 import { timingSafeEqual } from "node:crypto";
 import { Inject, Injectable, OnModuleInit } from "@nestjs/common";
-import type { Prisma } from "@prisma/client";
+import { Prisma } from "@prisma/client";
 
 import { AppConfigService } from "@/common/config/app-config.service";
 import { AppException } from "@/common/errors/app-exception";
@@ -13,6 +13,12 @@ import type { ExternalRailTransfer, NormalizedExternalRailEvent } from "@/module
 import { ExternalRailRegistry } from "@/modules/transfers/external-rail.registry";
 import { LedgerService } from "@/modules/ledger/ledger.service";
 import { mapTransferResponse } from "@/modules/transfers/transfer-response.mapper";
+
+const transferWithSourceLedger = {
+  sourceAccount: { include: { ledgerAccount: true } }
+} satisfies Prisma.TransferRequestInclude;
+
+type TransferWithSourceLedger = Prisma.TransferRequestGetPayload<{ include: typeof transferWithSourceLedger }>;
 
 @Injectable()
 export class ExternalRailService implements OnModuleInit {
@@ -147,40 +153,28 @@ export class ExternalRailService implements OnModuleInit {
 
   private async applyNormalizedEvent(event: NormalizedExternalRailEvent) {
     const transfer = await this.prisma.$transaction(async (tx) => {
-      const existingEvent = await tx.externalTransferEvent.findUnique({
-        where: {
-          provider_providerEventId: {
-            provider: event.provider,
-            providerEventId: event.providerEventId
-          }
-        }
-      });
+      const transfers = await tx.$queryRaw<Array<{ id: string }>>`
+        SELECT id FROM transfer_request
+        WHERE "transferType" = 'INTERBANK'
+          AND COALESCE("externalRailProvider", ${this.config.externalRailDefaultProvider}) = ${event.provider}
+          ${event.transferRequestId ? Prisma.sql`AND id = ${event.transferRequestId}::uuid` : Prisma.empty}
+          ${event.externalReference ? Prisma.sql`AND "externalReference" = ${event.externalReference}` : Prisma.empty}
+        ORDER BY id
+        LIMIT 2
+        FOR NO KEY UPDATE
+      `;
 
-      const transferRecord = await tx.transferRequest.findFirst({
-        where: {
-          OR: [
-            ...(event.transferRequestId ? [{ id: event.transferRequestId }] : []),
-            ...(event.externalReference ? [{ externalReference: event.externalReference }] : [])
-          ]
-        },
-        include: {
-          sourceAccount: {
-            include: {
-              ledgerAccount: true
-            }
-          }
-        }
-      });
-
-      if (!transferRecord) {
+      const [match] = transfers;
+      if (!match || transfers.length !== 1) {
         throw new AppException(404, "transfer_not_found", "Transfer request was not found.");
       }
 
-      if (existingEvent) {
-        return transferRecord;
-      }
+      const transferRecord = await tx.transferRequest.findUniqueOrThrow({
+        where: { id: match.id },
+        include: transferWithSourceLedger
+      });
 
-      await tx.externalTransferEvent.create({
+      const inserted = await tx.externalTransferEvent.createMany({
         data: {
           transferRequestId: transferRecord.id,
           provider: event.provider,
@@ -188,141 +182,167 @@ export class ExternalRailService implements OnModuleInit {
           eventType: event.eventType,
           payload: event.payload as Prisma.InputJsonValue,
           processedAt: new Date()
-        }
+        },
+        skipDuplicates: true
       });
 
-      if (event.eventType === "ACKNOWLEDGED") {
+      if (inserted.count === 0) {
+        const existing = await tx.externalTransferEvent.findUniqueOrThrow({
+          where: {
+            provider_providerEventId: { provider: event.provider, providerEventId: event.providerEventId }
+          },
+          select: { transferRequestId: true }
+        });
+        if (existing.transferRequestId !== transferRecord.id) {
+          throw new AppException(409, "external_event_conflict", "External rail event belongs to another transfer.");
+        }
         return transferRecord;
       }
 
-      if (event.eventType === "SETTLED") {
-        if (transferRecord.status === "PENDING_EXTERNAL") {
-          const settledAt = new Date();
-          await tx.transferRequest.update({
-            where: {
-              id: transferRecord.id
-            },
-            data: {
-              status: "SETTLED",
-              settledAt
-            }
-          });
+      const updated = await this.applyTransferOutcome(tx, transferRecord, event);
+      await this.auditService.recordInTransaction(
+        tx,
+        {
+          correlationId: updated.correlationId ?? crypto.randomUUID(),
+          idempotencyKey: updated.idempotencyKey,
+          actor: { actorId: `external-rail:${event.provider}`, actorType: "SYSTEM", roles: [] }
+        },
+        {
+          actionType: this.mapAuditAction(event.eventType, transferRecord.status, updated.status),
+          resourceType: "transfer_request",
+          resourceId: updated.id,
+          metadata: {
+            provider: event.provider,
+            providerEventId: event.providerEventId,
+            providerStatus: event.eventType,
+            previousStatus: transferRecord.status,
+            currentStatus: updated.status
+          }
+        }
+      );
+      return updated;
+    });
+    return mapTransferResponse(transfer, this.config.externalRailDefaultProvider);
+  }
 
-          return {
-            ...transferRecord,
+  private async applyTransferOutcome(
+    tx: Prisma.TransactionClient,
+    transferRecord: TransferWithSourceLedger,
+    event: NormalizedExternalRailEvent
+  ) {
+    if (event.eventType === "ACKNOWLEDGED") {
+      return transferRecord;
+    }
+
+    if (event.eventType === "SETTLED") {
+      if (transferRecord.status === "PENDING_EXTERNAL") {
+        const settledAt = new Date();
+        await tx.transferRequest.update({
+          where: {
+            id: transferRecord.id
+          },
+          data: {
             status: "SETTLED",
             settledAt
-          };
-        }
-
-        return transferRecord;
-      }
-
-      if (transferRecord.status === "PENDING_EXTERNAL" && transferRecord.sourceAccount.ledgerAccount) {
-        const clearingLedgerAccount = await this.ledgerService.findSystemLedgerAccount(
-          tx,
-          "CLEARING",
-          transferRecord.currency
-        );
-        const amount = Money.fromMinorUnits(transferRecord.currency, transferRecord.amountMinor);
-
-        await tx.transferRequest.update({
-          where: {
-            id: transferRecord.id
-          },
-          data: {
-            status: "FAILED",
-            failureReason: event.failureReason ?? "External rail rejected the transfer."
-          }
-        });
-
-        await this.ledgerService.postJournalEntry(tx, {
-          transferRequestId: transferRecord.id,
-          effectiveAt: new Date(),
-          sourceOperationType: "INTERBANK_TRANSFER_COMPENSATION",
-          description: "Automatic compensation for failed external transfer",
-          correlationId: transferRecord.correlationId ?? undefined,
-          idempotencyKey: transferRecord.idempotencyKey,
-          postings: [
-            {
-              ledgerAccountId: clearingLedgerAccount.id,
-              direction: "DEBIT",
-              amount
-            },
-            {
-              ledgerAccountId: transferRecord.sourceAccount.ledgerAccount.id,
-              direction: "CREDIT",
-              amount
-            }
-          ]
-        });
-
-        await tx.transferRequest.update({
-          where: {
-            id: transferRecord.id
-          },
-          data: {
-            status: "COMPENSATED"
-          }
-        });
-
-        await tx.externalTransferEvent.create({
-          data: {
-            transferRequestId: transferRecord.id,
-            provider: event.provider,
-            providerEventId: `${event.providerEventId}:compensated`,
-            eventType: "COMPENSATED",
-            payload: {
-              compensated: true,
-              sourceProviderEventId: event.providerEventId
-            } as Prisma.InputJsonValue,
-            processedAt: new Date()
           }
         });
 
         return {
           ...transferRecord,
-          status: "COMPENSATED",
-          failureReason: event.failureReason ?? "External rail rejected the transfer."
+          status: "SETTLED",
+          settledAt
         };
       }
 
       return transferRecord;
-    });
+    }
 
-    await this.auditService.record(
-      {
-        correlationId: transfer.correlationId ?? crypto.randomUUID(),
-        idempotencyKey: transfer.idempotencyKey,
-        actor: {
-          actorId: `external-rail:${event.provider}`,
-          actorType: "SYSTEM",
-          roles: []
-        }
-      },
-      {
-        actionType: this.mapAuditAction(event.eventType, transfer.status),
-        resourceType: "transfer_request",
-        resourceId: transfer.id,
-        metadata: {
-          provider: event.provider
-        }
-      }
-    );
+    if (transferRecord.status === "PENDING_EXTERNAL" && transferRecord.sourceAccount.ledgerAccount) {
+      const clearingLedgerAccount = await this.ledgerService.findSystemLedgerAccount(
+        tx,
+        "CLEARING",
+        transferRecord.currency
+      );
+      const amount = Money.fromMinorUnits(transferRecord.currency, transferRecord.amountMinor);
 
-    return mapTransferResponse(transfer, this.config.externalRailDefaultProvider);
+      await tx.transferRequest.update({
+        where: {
+          id: transferRecord.id
+        },
+        data: {
+          status: "FAILED",
+          failureReason: event.failureReason ?? "External rail rejected the transfer."
+        }
+      });
+
+      await this.ledgerService.postJournalEntry(tx, {
+        transferRequestId: transferRecord.id,
+        effectiveAt: new Date(),
+        sourceOperationType: "INTERBANK_TRANSFER_COMPENSATION",
+        description: "Automatic compensation for failed external transfer",
+        correlationId: transferRecord.correlationId ?? undefined,
+        idempotencyKey: transferRecord.idempotencyKey,
+        postings: [
+          {
+            ledgerAccountId: clearingLedgerAccount.id,
+            direction: "DEBIT",
+            amount
+          },
+          {
+            ledgerAccountId: transferRecord.sourceAccount.ledgerAccount.id,
+            direction: "CREDIT",
+            amount
+          }
+        ]
+      });
+
+      await tx.transferRequest.update({
+        where: {
+          id: transferRecord.id
+        },
+        data: {
+          status: "COMPENSATED"
+        }
+      });
+
+      await tx.externalTransferEvent.create({
+        data: {
+          transferRequestId: transferRecord.id,
+          provider: event.provider,
+          providerEventId: `${event.providerEventId}:compensated`,
+          eventType: "COMPENSATED",
+          payload: {
+            compensated: true,
+            sourceProviderEventId: event.providerEventId
+          } as Prisma.InputJsonValue,
+          processedAt: new Date()
+        }
+      });
+
+      return {
+        ...transferRecord,
+        status: "COMPENSATED",
+        failureReason: event.failureReason ?? "External rail rejected the transfer."
+      };
+    }
+
+    return transferRecord;
   }
 
-  private mapAuditAction(eventType: NormalizedExternalRailEvent["eventType"], transferStatus: string) {
+  private mapAuditAction(
+    eventType: NormalizedExternalRailEvent["eventType"],
+    previousStatus: string,
+    currentStatus: string
+  ) {
     if (eventType === "ACKNOWLEDGED") {
       return "transfer.external_acknowledged";
     }
 
-    if (eventType === "SETTLED") {
-      return "transfer.settled";
+    if (previousStatus === currentStatus) {
+      return "transfer.external_outcome_ignored";
     }
 
-    return transferStatus === "COMPENSATED" ? "transfer.compensated" : "transfer.failed";
+    return currentStatus === "COMPENSATED" ? "transfer.compensated" : "transfer.settled";
   }
 
   private async loadTransferOrThrow(transferRequestId: string) {
@@ -330,13 +350,7 @@ export class ExternalRailService implements OnModuleInit {
       where: {
         id: transferRequestId
       },
-      include: {
-        sourceAccount: {
-          include: {
-            ledgerAccount: true
-          }
-        }
-      }
+      include: transferWithSourceLedger
     });
 
     if (!transfer) {

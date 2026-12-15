@@ -4,6 +4,7 @@ import { AuditModule } from "@/modules/audit/audit.module";
 import { ExternalRailController } from "@/modules/transfers/external-rail.controller";
 import { ExternalRailMockBankService } from "@/modules/transfers/external-rail-mock-bank.service";
 import { ExternalRailRegistry } from "@/modules/transfers/external-rail.registry";
+import { ExternalRailReconciliationJob } from "@/modules/transfers/external-rail-reconciliation.job";
 import { ExternalRailService } from "@/modules/transfers/external-rail.service";
 import { LedgerModule } from "@/modules/ledger/ledger.module";
 import { TransfersController } from "@/modules/transfers/transfers.controller";
@@ -17,6 +18,7 @@ import { IdempotencyService } from "@/common/idempotency/idempotency.service";
   providers: [
     TransfersService,
     ExternalRailService,
+    ExternalRailReconciliationJob,
     ExternalRailRegistry,
     ExternalRailSimulatorService,
     ExternalRailMockBankService,

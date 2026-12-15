@@ -48,6 +48,7 @@ function validateAppConfig(rawConfig: Record<string, unknown>) {
           paths: [
             "req.headers.authorization",
             "req.headers.cookie",
+            "req.headers['x-external-rail-secret']",
             "res.headers['set-cookie']"
           ],
           censor: "[REDACTED]"

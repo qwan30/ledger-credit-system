@@ -10,6 +10,8 @@
 
 **Non-custodial household business sub-ledger, Decree 141/2026/ND-CP tax optimizer, and privacy-preserving SHA-256 Credit Passport + Multi-Bank Lending Marketplace**, built on a double-entry TypeScript finance backend (`NestJS 11 + Fastify + Prisma 6 + Next.js 16`).
 
+[quanmariodev.id.vn](https://quanmariodev.id.vn/)
+
 > **Scope Note (`measured` against repository source):**
 > Banking inflows (Circular 64/2024/TT-NHNN Open API AIS), Dynamic VietQR splits, overnight tax-pot yield, and NHNN Sandbox (Decree 94/2025 & Decision 382/2026) lender bids run against deterministic domain policies and local simulation adapters. Live commercial bank settlement is not claimed.
 >

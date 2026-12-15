@@ -1,0 +1,78 @@
+{
+  "schemaVersion": 1,
+  "caseId": "missing-callback-compensated",
+  "source": "nest-postgres-go-replay",
+  "currency": "USD",
+  "amountMinor": "4000",
+  "beforeMinor": "250000",
+  "pendingMinor": "246000",
+  "finalMinor": "250000",
+  "finalStatus": "COMPENSATED",
+  "conflictingEvent": "SETTLED",
+  "compensationCount": 1,
+  "journalCount": 2,
+  "postingCount": 4,
+  "events": [
+    {
+      "stage": "transfer",
+      "title": "Transfer reserved",
+      "detail": "4000 USD minor units submitted. Balance 250000 -\u003e 246000."
+    },
+    {
+      "stage": "routing",
+      "title": "Provider acknowledged",
+      "detail": "SUBMITTED, ACKNOWLEDGED observed. Transfer status: PENDING_EXTERNAL."
+    },
+    {
+      "stage": "reconcile",
+      "title": "Compensation committed",
+      "detail": "Reconcile and callback returned HTTP 200 / 202. Committed COMPENSATED; balance 250000."
+    },
+    {
+      "stage": "evidence",
+      "title": "Late outcome reviewed",
+      "detail": "Provider reported SETTLED. Replays preserved 1 compensation and 4 postings."
+    }
+  ],
+  "journals": [
+    {
+      "id": "a51275e1-6d1b-4d4a-a672-17380fdf0f64",
+      "operation": "INTERBANK_TRANSFER_COMPENSATION",
+      "postings": [
+        {
+          "direction": "DEBIT",
+          "amountMinor": "4000"
+        },
+        {
+          "direction": "CREDIT",
+          "amountMinor": "4000"
+        }
+      ]
+    },
+    {
+      "id": "c1abb1e8-de1d-4cbd-b86d-7e0d47828165",
+      "operation": "INTERBANK_TRANSFER_INITIATED",
+      "postings": [
+        {
+          "direction": "CREDIT",
+          "amountMinor": "4000"
+        },
+        {
+          "direction": "DEBIT",
+          "amountMinor": "4000"
+        }
+      ]
+    }
+  ],
+  "advice": {
+    "mode": "rules",
+    "code": "CHECK_PROVIDER_STATEMENT",
+    "summary": "Compare the provider settlement statement with the committed transfer. Keep the existing compensation while Ops verifies the conflicting callback.",
+    "runbook": {
+      "title": "Conflicting terminal callback",
+      "version": "1.0.0",
+      "excerpt": "Review the provider settlement statement when a late SETTLED event conflicts with a committed compensation. Preserve the committed result while Ops corroborates the provider outcome."
+    }
+  },
+  "verified": true
+}

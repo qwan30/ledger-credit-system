@@ -123,6 +123,16 @@ export function MerchantHeader({
           </button>
 
           {!compactShell && (
+            <Link
+              href="/riverside"
+              prefetch={false}
+              className="tactile-control inline-flex min-h-9 w-full items-center justify-center rounded-lg border border-line bg-card px-2.5 text-xs font-medium text-ink-2 hover:bg-soft sm:w-auto"
+            >
+              Riverside 3D
+            </Link>
+          )}
+
+          {!compactShell && (
             <div className="hidden items-center gap-1.5 md:flex">
               <Link
                 className="tactile-control inline-flex min-h-9 items-center rounded-lg border border-line bg-card px-2.5 py-1.5 text-xs font-medium text-ink-2 hover:bg-soft hover:text-ink"

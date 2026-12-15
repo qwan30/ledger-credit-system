@@ -120,4 +120,91 @@ describe("ops endpoints", () => {
     expect(events.status).toBe(200);
     expect(events.body.data.length).toBeGreaterThan(0);
   });
+
+  it("limits reconciliation evidence to authorized roles and validates interbank IDs", async () => {
+    const pending = await testApp.prisma.transferRequest.create({
+      data: {
+        transferType: "INTERBANK",
+        status: "PENDING_EXTERNAL",
+        sourceAccountId: seeded.checkingAccountId,
+        amountMinor: 9_007_199_254_740_993n,
+        currency: "USD",
+        idempotencyKey: "ops-evidence-pending",
+        requestHash: "ops-evidence-hash",
+        correlationId: "ops-evidence-corr"
+      }
+    });
+    const internal = await testApp.prisma.transferRequest.create({
+      data: {
+        transferType: "INTERNAL",
+        status: "RECEIVED",
+        sourceAccountId: seeded.checkingAccountId,
+        destinationAccountId: seeded.savingsAccountId,
+        amountMinor: 1n,
+        currency: "USD",
+        idempotencyKey: "ops-evidence-internal",
+        requestHash: "ops-evidence-internal-hash",
+        correlationId: "ops-evidence-internal-corr"
+      }
+    });
+    const evidence = (id: string) =>
+      testApp.request.get(`/api/v1/ops/transfers/${id}/reconciliation-evidence`);
+    expect((await evidence(pending.id)).status).toBe(401);
+    expect((await evidence(pending.id).set("Authorization", customerAuthorization)).status).toBe(403);
+    const invalid = await evidence("not-a-uuid").set("Authorization", opsAuthorization);
+    expect(invalid.status).toBe(422);
+    expect(invalid.body.error.code).toBe("validation_error");
+    for (const id of [internal.id, crypto.randomUUID()]) {
+      const missing = await evidence(id).set("Authorization", opsAuthorization);
+      expect(missing.status).toBe(404);
+      expect(missing.body.error.code).toBe("transfer_not_found");
+    }
+
+    const wrongProviderAck = {
+      transferRequestId: pending.id, eventType: "ACKNOWLEDGED" as const, provider: "mock-bank",
+      providerEventId: "unrelated-provider-ack", payload: { internal: "hidden" }
+    };
+    await testApp.prisma.externalTransferEvent.create({ data: wrongProviderAck });
+    for (const role of ["AUDITOR", "ADMIN"] as const) {
+      const authorization = bearerToken(await issueAccessToken(testApp.prisma, {
+        actorId: `evidence-${role}`, actorType: role, roles: [role], audience: "ops-api"
+      }));
+      const response = await evidence(pending.id).set("Authorization", authorization);
+      expect(response.status).toBe(200);
+      expect(response.body.data).toMatchObject({
+        transfer: {
+          status: "PENDING_EXTERNAL", amountMinor: "9007199254740993",
+          externalRailProvider: "simulator", externalReference: null
+        },
+        decisionCode: "VERIFY_SUBMISSION", providerAcknowledgementEventId: null,
+        conflictingTerminalEvent: null, journal: [], audit: []
+      });
+      expect(response.text).not.toContain("hidden");
+    }
+
+    const acknowledgement = await testApp.prisma.externalTransferEvent.create({
+      data: {
+        ...wrongProviderAck, provider: "simulator", providerEventId: "correct-provider-ack",
+        createdAt: new Date("2026-01-01T00:00:00Z")
+      }
+    });
+    await testApp.prisma.externalTransferEvent.createMany({
+      data: Array.from({ length: 51 }, (_, i) => ({
+        transferRequestId: pending.id, eventType: "SUBMITTED", provider: "simulator",
+        providerEventId: `evidence-submission-${i}`, payload: {}, createdAt: new Date("2026-01-02T00:00:00Z")
+      }))
+    });
+    const response = await evidence(pending.id).set("Authorization", opsAuthorization);
+    expect(response.status).toBe(200);
+    expect(response.body.data).toMatchObject({
+      decisionCode: "WAIT_FOR_PROVIDER", providerAcknowledgementEventId: acknowledgement.id,
+      truncated: { providerEvents: true, journal: false, audit: false }
+    });
+    const events = response.body.data.providerEvents as Array<{ id: string; createdAt: string }>;
+    expect(events).toHaveLength(50);
+    expect(events.map((event) => event.id)).not.toContain(acknowledgement.id);
+    expect(events).toEqual([...events].sort((a, b) =>
+      b.createdAt.localeCompare(a.createdAt) || b.id.localeCompare(a.id)
+    ));
+  });
 });

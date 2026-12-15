@@ -1,0 +1,18 @@
+Ledger Ops District - maintenance drone
+
+The source 3D model was generated with Meshy 6 Lite, from original
+front, right and back concepts created with GPT Image.
+Meshy task: 01a26073-afb4-7478-8f09-efda31f1ef32
+Source tool: Meshy AI, https://www.meshy.ai/
+Source model license: Creative Commons Attribution 4.0 International
+https://creativecommons.org/licenses/by/4.0/
+Meshy free plan licensing: https://docs.meshy.ai/en/webapp/pricing#licensing
+
+Changes for this game: downsampled the embedded base-color texture from
+2048 × 2048 to 1024 × 1024; the 8,000-triangle geometry, normals and UVs
+are unchanged. Unity positions and scales the drone in the game scene.
+
+Raw GLB SHA-256:
+eaf6f80d4d8f2f0a7b2d0ae62b93ef0d98d9d31af8d2c276f9d2f487be8fe46d
+Game GLB SHA-256:
+ef6080a163f450c79e73a732cb7e07608d058fe5cbe555121452ef26d73bbb29

@@ -253,6 +253,36 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ExternalEventListEnvelope"
+  /ops/transfers/{transferRequestId}/reconciliation-evidence:
+    get:
+      tags: [Ops]
+      operationId: getReconciliationEvidence
+      summary: Read one interbank transfer's reconciliation evidence.
+      description: Available to OPS, AUDITOR, and ADMIN. All evidence comes from one read-only snapshot.
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/TransferRequestId"
+      responses:
+        "200":
+          description: Reconciliation evidence.
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                const: no-store
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ReconciliationEvidenceEnvelope"
+        "401":
+          $ref: "#/components/responses/ErrorResponse"
+        "403":
+          $ref: "#/components/responses/ErrorResponse"
+        "404":
+          $ref: "#/components/responses/ErrorResponse"
+        "422":
+          $ref: "#/components/responses/ErrorResponse"
   /ops/transfers/{transferRequestId}/redrive:
     post:
       tags: [Ops]
@@ -584,6 +614,11 @@ paths:
               schema:
                 $ref: "#/components/schemas/MerchantDemoStateEnvelope"
 components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
   parameters:
     AccountId:
       in: path
@@ -1016,6 +1051,153 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/ExternalEvent"
+      required: [data]
+    ReconciliationProviderEvent:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        provider:
+          type: string
+        providerEventId:
+          type: [string, "null"]
+        eventType:
+          type: string
+          enum: [SUBMITTED, ACKNOWLEDGED, SETTLED, FAILED, COMPENSATED]
+        createdAt:
+          type: string
+          format: date-time
+      required: [id, provider, providerEventId, eventType, createdAt]
+    ReconciliationEvidenceEnvelope:
+      type: object
+      properties:
+        data:
+          type: object
+          properties:
+            transfer:
+              type: object
+              properties:
+                id:
+                  type: string
+                  format: uuid
+                status:
+                  type: string
+                  enum: [RECEIVED, VALIDATED, PENDING_LEDGER, PENDING_EXTERNAL, SETTLED, FAILED, COMPENSATED, CANCELLED]
+                createdAt:
+                  type: string
+                  format: date-time
+                externalRailProvider:
+                  description: Resolved provider, including the configured default for older transfers.
+                  type: string
+                externalReference:
+                  description: Provider lookup reference for the transfer, when available.
+                  type: [string, "null"]
+                amountMinor:
+                  type: string
+                  pattern: '^-?[0-9]+$'
+                currency:
+                  type: string
+                lastExternalReconciliationAttemptAt:
+                  type: [string, "null"]
+                  format: date-time
+              required: [id, status, createdAt, externalRailProvider, externalReference, amountMinor, currency, lastExternalReconciliationAttemptAt]
+            providerAcknowledgementEventId:
+              description: Earliest acknowledgement for the configured provider across the complete event history.
+              type: [string, "null"]
+              format: uuid
+            conflictingTerminalEvent:
+              description: Latest terminal event from the transfer's provider that contradicts the committed status.
+              anyOf:
+                - $ref: "#/components/schemas/ReconciliationProviderEvent"
+                - type: "null"
+            providerEvents:
+              description: Latest provider events, newest first.
+              type: array
+              maxItems: 50
+              items:
+                $ref: "#/components/schemas/ReconciliationProviderEvent"
+            journal:
+              description: Latest journal entries, newest effective date first. Each entry includes all postings.
+              type: array
+              maxItems: 50
+              items:
+                type: object
+                properties:
+                  id:
+                    type: string
+                    format: uuid
+                  effectiveAt:
+                    type: string
+                    format: date-time
+                  sourceOperationType:
+                    type: string
+                  postings:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                          format: uuid
+                        direction:
+                          type: string
+                          enum: [DEBIT, CREDIT]
+                        amountMinor:
+                          type: string
+                          pattern: '^-?[0-9]+$'
+                        currency:
+                          type: string
+                        ledgerAccount:
+                          type: object
+                          properties:
+                            category:
+                              type: string
+                              enum: [CUSTOMER, CASH, CLEARING, EXTERNAL_SETTLEMENT, INTEREST_REVENUE, INTERNAL_SUSPENSE]
+                          required: [category]
+                      required: [id, direction, amountMinor, currency, ledgerAccount]
+                required: [id, effectiveAt, sourceOperationType, postings]
+            audit:
+              description: Latest transfer audit actions, newest first.
+              type: array
+              maxItems: 50
+              items:
+                type: object
+                properties:
+                  id:
+                    type: string
+                    format: uuid
+                  actionType:
+                    type: string
+                  occurredAt:
+                    type: string
+                    format: date-time
+                required: [id, actionType, occurredAt]
+            truncated:
+              type: object
+              properties:
+                providerEvents:
+                  type: boolean
+                journal:
+                  type: boolean
+                audit:
+                  type: boolean
+              required: [providerEvents, journal, audit]
+            decisionCode:
+              type: string
+              enum: [VERIFY_SUBMISSION, WAIT_FOR_PROVIDER, CHECK_PROVIDER_STATEMENT]
+            nextCheck:
+              type: string
+          required:
+            - transfer
+            - providerAcknowledgementEventId
+            - conflictingTerminalEvent
+            - providerEvents
+            - journal
+            - audit
+            - truncated
+            - decisionCode
+            - nextCheck
       required: [data]
     AuditEvent:
       type: object

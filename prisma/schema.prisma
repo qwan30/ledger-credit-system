@@ -215,6 +215,7 @@ model TransferRequest {
   externalRailProvider             String?                 @default("simulator")
   externalReference                String?
   failureReason                    String?
+  lastExternalReconciliationAttemptAt DateTime?
   createdAt                        DateTime                @default(now())
   updatedAt                        DateTime                @updatedAt
   settledAt                        DateTime?
@@ -229,6 +230,7 @@ model TransferRequest {
   @@index([status])
   @@index([correlationId])
   @@index([externalRailProvider, externalReference])
+  @@index([status, lastExternalReconciliationAttemptAt, createdAt], map: "transfer_request_reconciliation_idx")
   @@map("transfer_request")
 }
 

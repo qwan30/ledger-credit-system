@@ -11,6 +11,7 @@ type JobHandler<T> = (data: T) => Promise<void>;
 export class JobsService implements OnModuleInit, OnModuleDestroy {
   private boss: PgBoss | undefined;
   private readonly ensuredQueues = new Set<string>();
+  private queueCreation: Promise<void> = Promise.resolve();
   private readonly handlers = new Map<string, JobHandler<unknown>>();
   private inlineMode: boolean;
   private readonly nodeEnv: AppEnvironment["NODE_ENV"];
@@ -109,21 +110,27 @@ export class JobsService implements OnModuleInit, OnModuleDestroy {
     await this.startPromise;
   }
 
-  private async ensureQueue(name: string): Promise<void> {
-    if (this.ensuredQueues.has(name) || !this.boss) {
-      return;
-    }
-
-    try {
-      await this.boss.createQueue(name);
-    } catch (error) {
-      const message = error instanceof Error ? error.message.toLowerCase() : "";
-
-      if (!message.includes("already exists")) {
-        throw error;
+  private ensureQueue(name: string): Promise<void> {
+    const creation = this.queueCreation.then(async () => {
+      const boss = this.boss;
+      if (this.ensuredQueues.has(name) || !boss) {
+        return;
       }
-    }
 
-    this.ensuredQueues.add(name);
+      for (let attempt = 0; ; attempt += 1) {
+        try {
+          await boss.createQueue(name);
+          break;
+        } catch (error) {
+          if (attempt >= 2 || !(error instanceof Error && "code" in error && error.code === "40P01")) {
+            throw error;
+          }
+        }
+      }
+
+      this.ensuredQueues.add(name);
+    });
+    this.queueCreation = creation.catch(() => undefined);
+    return creation;
   }
 }

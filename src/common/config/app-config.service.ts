@@ -71,6 +71,10 @@ export class AppConfigService {
     return Number(this.configService.get("EXTERNAL_SIMULATOR_SETTLEMENT_DELAY_MS", { infer: true }));
   }
 
+  get externalRailReconciliationMinAgeSeconds(): number {
+    return this.configService.get("EXTERNAL_RAIL_RECONCILIATION_MIN_AGE_SECONDS", { infer: true });
+  }
+
   get interestRateBps(): bigint {
     return BigInt(this.configService.get("INTEREST_RATE_BPS", { infer: true }));
   }
